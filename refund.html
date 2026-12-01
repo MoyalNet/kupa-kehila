@@ -38,6 +38,7 @@
           <p class="fine" id="inv-note" style="text-align:start;margin:0"></p>
         </div>
         <div class="fileprev" id="prev" hidden></div>
+        <div class="wait" id="scan-st" role="status" hidden style="margin-top:8px"><b id="scan-t"></b></div>
         <p class="err-msg" id="e-file" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>צרפו צילום של החשבונית או קובץ PDF</p>
       </div>
 
@@ -58,12 +59,12 @@
       </label>
       <p class="err-msg" id="e-amount" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>כתבו כמה שילמתם, למשל 87.40</p>
 
-      <label class="f">
+      <label class="f" id="f-desc">
         <span class="cap">תיאור קצר</span>
         <input id="desc" maxlength="160" placeholder="למשל: כיבוד לערב נשים">
       </label>
 
-      <label class="f">
+      <label class="f" id="f-date">
         <span class="cap">תאריך (יום/חודש/שנה)</span>
         <input class="num" id="date" inputmode="numeric" dir="ltr" style="text-align:right">
       </label>
@@ -106,6 +107,7 @@
 
 <script src="assets/config.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/scan.js"></script>
 <script>
 (function () {
   var K = window.Kupa, $ = K.$, C = null, mode = 'refund', cat = null, pay = K.store.get('payback', null), file = null;
@@ -144,7 +146,7 @@
     $('#title').textContent = dep ? 'הפקדת כסף לקופה' : (r.title || 'קנית משהו לקהילה?');
     var inv = r.invoiceName ? 'חשבונית מס על שם ״' + r.invoiceName + '״' : 'חשבונית מס';
     $('#lede').textContent = dep ? 'מעדכנים את הרכזת על כסף שהכנסת לקופה.' : (r.intro || ('מצלמים ' + inv + ', ממלאים כאן, והרכזת מחזירה את הכסף.'));
-    $('#inv-note').textContent = dep ? 'אישור הפקדה או צילום מסך, אם יש.' : ('צריך ' + inv + '. אפשר גם לבחור תמונה מהגלריה או קובץ PDF.');
+    $('#inv-note').textContent = dep ? 'אישור הפקדה או צילום מסך, אם יש.' : ('צריך ' + inv + '. מצלמים, ואנחנו ממלאים סכום ותאריך. אפשר גם תמונה מהגלריה או PDF.');
     $('#cam-l').textContent = dep ? 'צירוף אישור (לא חובה)' : 'צילום החשבונית' + (r.receipt === 'req' ? '' : ' (לא חובה)');
     $('#file-wrap').hidden = !dep && r.receipt === 'hide';
     $('#cat-l').textContent = dep ? 'לאיזו מטרה? (לא חובה)' : 'על מה ההוצאה?';
@@ -161,7 +163,7 @@
     if (b.dataset.mode) { mode = b.dataset.mode; K.$$('#mode button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); renderMode(); }
     if (b.dataset.pay) { pay = b.dataset.pay; K.store.set('payback', pay); K.$$('#pay button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); $('#f-bank').hidden = pay !== 'bank'; if (pay === 'bank') $('#bank').focus(); }
     if (b.id === 'cam' || b.id === 'swap') $('#file').click();
-    if (b.id === 'rm') { file = null; $('#prev').hidden = true; $('#capture').hidden = false; }
+    if (b.id === 'rm') { file = null; scanJob++; $('#scan-st').hidden = true; $('#prev').hidden = true; $('#capture').hidden = false; }
     if (b.dataset.again != null) { $('#done').hidden = true; $('#form').hidden = false; window.scrollTo(0, 0); }
   });
   document.addEventListener('change', function (e) {
@@ -180,8 +182,43 @@
       $('#prev').innerHTML = (r.preview ? '<img alt="החשבונית" src="' + r.preview + '">' : '<span class="pdf">PDF</span>') +
         '<div style="flex:1"><b>החשבונית צורפה</b><button type="button" class="linkbtn" id="swap">החלפה</button></div><button type="button" class="linkbtn" id="rm">הסרה</button>';
       $('#prev').hidden = false; $('#capture').hidden = true;
+      if (mode !== 'deposit') scan(r);
     }).catch(function (err) { K.toast(err.message); });
   });
+
+  /* ---- סריקת החשבונית: ממלאים סכום, תאריך ושם העסק (אפשר לתקן) ---- */
+  var auto = {}, scanJob = 0;
+  function scan(f) {
+    if (!window.KupaScan) return;
+    var job = ++scanJob, st = $('#scan-st'), t = $('#scan-t');
+    st.hidden = false; t.textContent = 'קוראים את החשבונית… אפשר להמשיך למלא בינתיים.';
+    window.KupaScan.read(f, function (p) { if (job === scanJob) t.textContent = 'קוראים את החשבונית… ' + p + '%'; }).then(function (r) {
+      if (job !== scanJob) return;
+      var got = [];
+      if (fillAuto('amount', r.amount ? String(r.amount) : '')) got.push('סכום');
+      if (fillAuto('date', r.date)) got.push('תאריך');
+      if (fillAuto('desc', r.store)) got.push('שם העסק');
+      sum();
+      t.textContent = got.length ? 'מילאנו מהחשבונית: ' + got.join(', ') + '. כדאי להציץ שהכול נכון.' : 'לא הצלחנו לקרוא את החשבונית. אפשר למלא ידנית, זה לוקח רגע.';
+      if (got.length) $('#e-amount').hidden = true, $('#f-amount').classList.remove('err');
+    }).catch(function () {
+      if (job === scanJob) t.textContent = 'לא הצלחנו לקרוא את החשבונית. אפשר למלא ידנית.';
+    });
+  }
+  function fillAuto(id, val) {
+    var el = $('#' + id); if (!val) return false;
+    if (el.value.trim() && !auto[id] && !(id === 'date' && el.value === K.today())) return false;
+    el.value = val; auto[id] = 1;
+    var f = el.closest('.f'); f.classList.add('auto');
+    if (!f.querySelector('.from-receipt')) f.querySelector('.cap').insertAdjacentHTML('beforeend', '<span class="from-receipt"><svg width="14" height="14" aria-hidden="true"><use href="#i-receipt"></use></svg>מהחשבונית</span>');
+    return true;
+  }
+  ['amount', 'date', 'desc'].forEach(function (id) {
+    $('#' + id).addEventListener('input', function () {
+      if (!auto[id]) return; auto[id] = 0; var f = this.closest('.f'); f.classList.remove('auto'); var tg = f.querySelector('.from-receipt'); if (tg) tg.remove();
+    });
+  });
+  function clearAuto() { ['amount', 'date', 'desc'].forEach(function (id) { auto[id] = 0; var f = $('#' + id).closest('.f'); f.classList.remove('auto'); var tg = f.querySelector('.from-receipt'); if (tg) tg.remove(); }); }
 
   $('#form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -206,8 +243,8 @@
       if (!res || !res.ok) throw new Error(res && res.error);
       K.mine.add({ id: res.id, kind: 'refund', amount: amount, label: (dep ? 'הפקדה' : (cat === 'other' ? 'אחר · ' + data.other : catName)), at: Date.now(), status: 'new' });
       showDone(data, catName, res.id);
-      file = null; $('#prev').hidden = true; $('#capture').hidden = false;
-      ['amount', 'desc', 'other'].forEach(function (id) { $('#' + id).value = ''; }); sum();
+      file = null; scanJob++; $('#scan-st').hidden = true; $('#prev').hidden = true; $('#capture').hidden = false; clearAuto();
+      ['amount', 'desc', 'other'].forEach(function (id) { $('#' + id).value = ''; }); $('#date').value = K.today(); sum();
     }).catch(function (err) {
       $('#send-err').hidden = false;
       $('#send-err-t').textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'בדקו את הקליטה ונסו שוב. מה שמילאתם נשאר כאן.';

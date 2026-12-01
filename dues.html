@@ -142,7 +142,7 @@
     keys.forEach(function (k) {
       var on = method === k;
       if (k === 'paybox') {
-        html += '<label class="opt with-panel" style="margin-bottom:8px"><input type="radio" name="method" value="paybox"' + (on ? ' checked' : '') + '><span class="lab">פייבוקס<small>' + (m.paybox.link ? 'נפתח באפליקציה' : 'העברה למספר טלפון') + '</small></span></label>';
+        html += '<label class="opt with-panel" style="margin-bottom:8px"><input type="radio" name="method" value="paybox"' + (on ? ' checked' : '') + '><span class="lab">פייבוקס<small>' + (m.paybox.link ? 'נפתח באפליקציה' : 'תשלום למספר טלפון') + '</small></span></label>';
         if (on) {
           html += '<div class="method-panel">';
           if (m.paybox.link && /^https:\/\//.test(m.paybox.link)) html += '<a class="outline-btn" href="' + K.esc(m.paybox.link) + '" target="_blank" rel="noopener">לתשלום בפייבוקס<svg width="18" height="18" aria-hidden="true"><use href="#i-out"></use></svg></a>';

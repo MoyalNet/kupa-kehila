@@ -359,7 +359,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
       '<button class="btn sm" style="margin-top:10px" data-act="add-tier">+ הוספת מדרגה</button></div>' +
       '<div class="switch"><span><b>מסלול אברכים</b><br><small style="color:var(--muted)">החברים בוחרים "רגיל" או "אברכים", והמחיר מתעדכן לבד</small></span><input type="checkbox" data-k="dues.avrech.enabled"' + (d.avrech.enabled ? ' checked' : '') + ' aria-label="מסלול אברכים"></div>' +
       (d.avrech.enabled ? '<div class="row2">' + inp('אחוז הנחה לאברכים', 'dues.avrech.discount', d.avrech.discount, '', 'ltr', 'num') + inp('שם המסלול', 'dues.avrech.label', d.avrech.label) + '</div>' : '') +
-      '<div class="sees"><b>החברים יראו:</b><br>' + d.tiers.map(function (t) { return esc(t.label) + ' · ' + money(t.amount) + (d.avrech.enabled ? ' (אברכים ' + money(Math.round((+t.amount || 0) * (100 - disc) / 100)) + ')' : ''); }).join('<br>') + '</div>' +
+      '<div class="sees" id="sees">' + seesHtml() + '</div>' +
       area('טקסט למשפחה שיש לה קושי בתשלום', 'dues.hardship', d.hardship, 'ריק = "משפחה שיש לה קושי בתשלום, או שאלות, אפשר לפנות ל' + (S.coordinator || 'רכזת') + '."') +
       '<h3 style="margin:8px 0 0">אמצעי תשלום</h3>' +
       '<div class="switch"><b>פייבוקס</b><input type="checkbox" data-k="dues.methods.paybox.enabled"' + (m.paybox.enabled ? ' checked' : '') + ' aria-label="פייבוקס"></div>' +
@@ -375,21 +375,25 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
       '<p style="margin:0;color:var(--muted)">את רשימת הקטגוריות עורכים בעמוד <button class="btn sm" data-goto="cats">קטגוריות ותקציב</button></p></section>' +
       '<div class="savebar"><span id="sstat" style="color:var(--muted)">' + (dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור') + '</span><button class="btn pri" data-act="save-settings">שמירה</button></div>';
   }
+  function seesHtml() {
+    var d = S.dues, disc = +d.avrech.discount || 0;
+    return '<b>החברים יראו:</b><br>' + d.tiers.map(function (t) { return esc(t.label) + ' · ' + money(t.amount) + (d.avrech.enabled ? ' (' + esc(d.avrech.label || 'אברכים') + ' ' + money(Math.round((+t.amount || 0) * (100 - disc) / 100)) + ')' : ''); }).join('<br>');
+  }
+  function updateSees() { var e = $('#sees'); if (e) e.innerHTML = seesHtml(); }
   function inp(label, k, v, hint, dir, cls) { return '<label class="fl">' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '<input class="in ' + (cls || '') + '" data-k="' + k + '" value="' + esc(v == null ? '' : v) + '"' + (dir ? ' dir="' + dir + '"' : '') + '></label>'; }
   function area(label, k, v, hint) { return '<label class="fl">' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '<textarea class="in" data-k="' + k + '">' + esc(v || '') + '</textarea></label>'; }
   function opt(cur, list) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
   function setK(k, v) { var p = k.split('.'), o = S; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
   document.addEventListener('input', function (e) {
     if (view !== 'settings' || !S) return; var t = e.target, d = t.dataset;
-    if (d.k && t.type !== 'checkbox') { setK(d.k, /discount$/.test(d.k) ? (+t.value || 0) : t.value); markS(); }
-    if (d.tl != null) { S.dues.tiers[+d.tl].label = t.value; markS(); }
-    if (d.ta != null) { S.dues.tiers[+d.ta].amount = +t.value.replace(/[^\d.]/g, '') || 0; markS(); }
+    if (d.k && t.type !== 'checkbox' && t.tagName !== 'SELECT') { setK(d.k, /discount$/.test(d.k) ? Math.max(0, Math.min(100, +t.value.replace(/[^\d.]/g, '') || 0)) : t.value); markS(); if (/avrech/.test(d.k)) updateSees(); }
+    if (d.tl != null) { S.dues.tiers[+d.tl].label = t.value; markS(); updateSees(); }
+    if (d.ta != null) { S.dues.tiers[+d.ta].amount = +t.value.replace(/[^\d.]/g, '') || 0; markS(); updateSees(); }
   });
   document.addEventListener('change', function (e) {
     if (view !== 'settings' || !S) return; var t = e.target;
     if (t.dataset.k && t.type === 'checkbox') { setK(t.dataset.k, t.checked); markS(); drawSettings(); }
     else if (t.dataset.k && t.tagName === 'SELECT') { setK(t.dataset.k, t.value); markS(); }
-    else if (t.dataset.ta != null || t.dataset.k === 'dues.avrech.discount') drawSettings();
   });
   function markS() { dirty = true; var s = $('#sstat'); if (s) s.textContent = 'יש שינויים שלא נשמרו'; }
 
