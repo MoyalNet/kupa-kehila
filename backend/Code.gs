@@ -232,6 +232,14 @@ function admin_(b) {
   if (op === 'setRefund') { update_('refunds', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
   if (op === 'setPayment') { update_('payments', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
   if (op === 'addPayment') { const id = addPayment_(b.data || {}); update_('payments', id, { status: 'confirmed' }); return { ok: true, id: id }; }
+  if (op === 'delete') {
+    const coll = b.coll === 'payments' ? 'payments' : 'refunds';
+    const r = rows_(coll).filter(function (x) { return String(x.id) === String(b.id); })[0];
+    if (!r) return { ok: false, error: 'not found' };
+    if (r.fileId) { try { DriveApp.getFileById(String(r.fileId)).setTrashed(true); } catch (x) {} }
+    sheet_(coll).deleteRow(r._row);
+    return { ok: true };
+  }
   if (op === 'file') {
     const f = DriveApp.getFileById(String(b.fileId));
     return { ok: true, type: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };

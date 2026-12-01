@@ -261,6 +261,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
     else if (r.status === 'approved' && !dep) acts += '<button class="btn sm pri" data-rs="' + esc(r.id) + '|paid">סימון שהכסף הועבר</button><button class="btn sm" data-rs="' + esc(r.id) + '|new">ביטול אישור</button>';
     else acts += '<button class="btn sm" data-rs="' + esc(r.id) + '|new">החזרה ל"חדש"</button>';
     if (r.phone) acts += '<a class="btn sm" href="' + K.wa(r.phone) + '" target="_blank" rel="noopener">וואטסאפ</a>';
+    acts += '<button class="btn sm no" data-del="refunds|' + esc(r.id) + '" style="margin-inline-start:auto">מחיקה</button>';
     return '<div class="item' + (r._new ? ' new-one' : '') + '"><div><div class="t">' + esc(r.name) + ' · ' + (dep ? 'הפקדה לקופה' : esc(r.catName || 'ללא קטגוריה')) + (r.other ? ' · ' + esc(r.other) : '') + ' <span class="st ' + esc(r.status) + '">' + (ST[r.status] || '') + '</span></div>' +
       '<div class="m">' + [r.desc && esc(r.desc), r.date && 'תאריך ' + esc(r.date), 'נשלח ' + K.date(r.createdAt)].filter(Boolean).join(' · ') + '</div>' +
       (dep ? '' : '<div class="m">החזר ב' + esc(how) + (r.phone ? ' · <span dir="ltr">' + esc(r.phone) + '</span>' : '') + (r.payDetails ? ' · ' + esc(r.payDetails) : '') + '</div>') +
@@ -305,6 +306,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
     if (p.status === 'pending') acts += '<button class="btn sm ok" data-ps="' + esc(p.id) + '|confirmed">הכסף התקבל</button><button class="btn sm no" data-ps="' + esc(p.id) + '|rejected">לא התקבל</button>';
     else acts += '<button class="btn sm" data-ps="' + esc(p.id) + '|pending">החזרה ל"ממתין"</button>';
     if (p.phone) acts += '<a class="btn sm" href="' + K.wa(p.phone) + '" target="_blank" rel="noopener">וואטסאפ</a>';
+    acts += '<button class="btn sm no" data-del="payments|' + esc(p.id) + '" style="margin-inline-start:auto">מחיקה</button>';
     return '<div class="item' + (p._new ? ' new-one' : '') + '"><div><div class="t">משפחת ' + esc(p.family) + ' <span class="st ' + esc(p.status) + '">' + (ST[p.status] || '') + '</span></div>' +
       '<div class="m">' + [(p.track === 'avrech' ? 'אברכים · ' : '') + esc(p.tier), esc(PAY[p.method] || p.method), 'דווח ' + K.date(p.createdAt), p.note && esc(p.note)].filter(Boolean).join(' · ') + '</div></div>' +
       '<div class="a num">' + money(p.amount) + '</div><div class="acts">' + acts + '</div></div>';
@@ -402,6 +404,11 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
     if (d.rs) setStatus('refunds', 'setRefund', d.rs, vRefunds);
     if (d.ps) setStatus('payments', 'setPayment', d.ps, vDues);
     if (d.file) showFile(d.file, d.ft);
+    if (d.del) {
+      if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'למחוק לגמרי?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'מחיקה'; } }, 4000); return; }
+      var pp = d.del.split('|'); b.disabled = true;
+      call({ op: 'delete', coll: pp[0], id: pp[1] }).then(function () { D[pp[0]] = D[pp[0]].filter(function (x) { return x.id !== pp[1]; }); counts(); (pp[0] === 'refunds' ? vRefunds : vDues)(); K.toast('נמחק'); }).catch(function (err) { K.toast('לא נמחק: ' + err.message); b.disabled = false; });
+    }
     if (d.act === 'csv-r') csv('בקשות-החזר', D.refunds, [['createdAt', 'נשלח'], ['kind', 'סוג'], ['name', 'שם'], ['phone', 'טלפון'], ['catName', 'קטגוריה'], ['other', 'פירוט אחר'], ['desc', 'תיאור'], ['date', 'תאריך'], ['amount', 'סכום'], ['payMethod', 'אמצעי החזר'], ['payDetails', 'פרטי חשבון'], ['status', 'סטטוס']]);
     if (d.act === 'csv-d') csv('דמי-קהילה', D.payments, [['createdAt', 'דווח'], ['family', 'משפחה'], ['phone', 'טלפון'], ['track', 'מסלול'], ['tier', 'מדרגה'], ['amount', 'סכום'], ['method', 'אמצעי'], ['status', 'סטטוס'], ['note', 'הערה']]);
     if (view === 'cats') {
