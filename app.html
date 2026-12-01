@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קופת הקהילה — טופסי חברים והגדרות רכזת</title>
+<meta property="og:title" content="דמי קהילה תשפ״ז — קופת הקהילה">
+<meta property="og:description" content="תשלום דמי הקהילה ובקשות החזר. רק הרכזת רואה את הפרטים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Miriam+Libre:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EFE6;      /* riso paper */
+  --table:#E4DDCD;      /* the board the flyers are pinned to */
+  --ink:#1E2A55;        /* blue drum, full density: text + rules */
+  --blue:#3255A4;       /* blue drum (Riso Medium Blue) */
+  --red:#B42F26;        /* signal red drum (SESC window red) */
+  --pink:#F6DCD6;       /* red drum ~20% screen: carbon copy */
+  --bluetint:#DCE2F0;   /* blue drum ~15% screen */
+  --muted:#4D5675;      /* ink at 80% */
+  --hole:#CBC2AE;       /* what shows through a punched hole */
+  --f-head:"Miriam Libre","Alef",sans-serif;
+  --f-body:"Alef","Miriam Libre",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--table);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:var(--f-head);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- canvas / boards ---------- */
+.doc-head{max-width:1240px;margin:0 auto;padding:28px 24px 8px}
+.doc-head h1{font-family:var(--f-head);font-weight:700;font-size:22px;margin:0 0 4px;color:var(--ink)}
+.doc-head p{margin:0;color:var(--muted);font-size:16px}
+.board{max-width:1240px;margin:0 auto;padding:24px 24px 40px}
+.board-label{font-family:var(--f-head);font-weight:600;font-size:18px;margin:0 0 14px;display:flex;gap:10px;align-items:baseline}
+.board-label .n{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;font-size:16px}
+.frames{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.frame{margin:0;width:390px;max-width:100%}
+.frame-cap{font-size:16px;color:var(--muted);margin:0 0 8px;font-weight:700}
+.phone{background:var(--paper);border:1.5px solid var(--ink);border-radius:30px;overflow:clip;position:relative;min-height:844px;display:flex;flex-direction:column}
+@media (max-width:440px){
+  .doc-head{padding:20px 16px 0}
+  .board{padding:20px 0 32px}
+  .board-label,.frame-cap{padding:0 16px}
+  .frames{gap:28px}
+  .phone{border-radius:0;border-left:0;border-right:0}
+}
+
+/* ---------- app bar ---------- */
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;border-bottom:1.5px solid var(--ink)}
+.appbar .who{font-weight:700;font-size:16px;line-height:1.25}
+.appbar .who small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.emblem{width:40px;height:40px;flex:none}
+.coil{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round}
+.coil-stitch{fill:none;stroke:var(--ink);stroke-width:1;opacity:.55}
+.coil-you{fill:none;stroke:var(--red);stroke-width:4.4;stroke-linecap:round;mix-blend-mode:multiply;transform:translate(1.5px,1px)}
+
+/* ---------- screen body ---------- */
+.screen{padding:18px 18px 0;flex:1}
+.title{font-family:var(--f-head);font-weight:700;font-size:30px;line-height:1.12;margin:6px 0 4px;color:var(--ink)}
+.lede{margin:0 0 18px;font-size:17px;color:var(--ink)}
+.notice{border:1.5px solid var(--ink);border-radius:4px;padding:10px 12px 12px;margin:2px 0 16px;background:var(--paper);position:relative}
+.notice::before{content:"";position:absolute;inset:-1.5px;border:1.5px solid var(--red);border-radius:4px;transform:translate(-3px,3px);mix-blend-mode:multiply;pointer-events:none}
+.notice .tag{font-size:15px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.notice p{margin:0}
+
+/* segmented control (standard) */
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;margin:0 0 18px}
+.seg button{min-height:52px;border:0;background:transparent;font-weight:700;font-size:16px;padding:6px 4px;letter-spacing:-.1px;cursor:pointer;line-height:1.2}
+.seg button+button{border-inline-start:1.5px solid var(--ink)}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--paper)}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+
+/* slip-style field: caption printed inside the box */
+.f{display:block;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);padding:7px 12px 6px;margin:0 0 12px;cursor:text}
+.f.auto{background:var(--pink)}
+.f .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--muted);line-height:1.3}
+.f input,.f select{display:block;width:100%;border:0;background:transparent;font-size:19px;padding:4px 0 2px;min-height:38px;outline:none}
+.f input.num{font-size:26px;font-weight:700}
+.f:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.from-receipt{font-weight:700;font-size:15px;color:var(--red);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.saved-tag{font-weight:400;font-size:15px;color:var(--muted)}
+.f.err{border-color:var(--red);border-width:2.5px}
+.err-msg{color:var(--red);font-weight:700;font-size:16px;margin:-6px 0 12px;display:flex;gap:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 .f{margin-bottom:12px}
+
+/* group labels */
+.glabel{font-weight:700;font-size:16px;margin:6px 0 8px;display:block}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+
+/* category choices (standard radio, chip-shaped) */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border:1.5px solid var(--ink);border-radius:24px;font-weight:700;font-size:16px;background:var(--paper)}
+.chip input:checked+span{background:var(--ink);color:var(--paper)}
+.chip input:checked+span::before{content:"✓";font-weight:700}
+.chip input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+
+/* receipt block */
+.receipt-box{display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:center;border:1.5px solid var(--ink);border-radius:6px;padding:12px;margin:0 0 16px}
+.receipt-box b{font-size:17px}
+.receipt-box p{margin:2px 0 6px;font-size:16px}
+.linkbtn{background:none;border:0;padding:0 2px;min-height:48px;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16px}
+.capture{display:flex;flex-direction:column;gap:10px;margin:0 0 16px}
+.btn-capture{min-height:96px;border:2px dashed var(--ink);border-radius:8px;background:var(--paper);display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:19px;cursor:pointer}
+.btn-capture svg{width:34px;height:34px}
+
+/* bottom action zone */
+.actions{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:2px dashed var(--ink);padding:14px 18px 16px;margin-top:10px}
+.actions::before{content:"";position:absolute;top:-2px;left:0;right:0;border-top:2px dashed var(--red);transform:translate(-1.5px,1px);mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+.primary{width:100%;min-height:58px;border:0;border-radius:10px;background:var(--red);color:var(--paper);font-family:var(--f-head);font-weight:700;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.primary[disabled]{background:var(--muted);cursor:default}
+.primary .num{font-size:20px}
+.secondary{width:100%;min-height:52px;border:1.5px solid var(--ink);border-radius:10px;background:transparent;font-weight:700;font-size:17px;cursor:pointer}
+.fine{font-size:15px;color:var(--muted);margin:8px 0 0;text-align:center}
+.progress-line{font-weight:700;font-size:16px;margin:8px 0 0;text-align:center;color:var(--ink)}
+
+/* ---------- confirmation: two-step + carbon copies ---------- */
+.steps{list-style:none;margin:4px 0 14px;padding:0;display:flex;gap:16px;flex-wrap:wrap}
+.steps li{display:flex;align-items:center;gap:6px;font-weight:700;font-size:16px}
+.steps .tick{font-family:var(--f-head);color:var(--blue);letter-spacing:-3px;font-size:18px}
+.steps time{font-weight:400;color:var(--muted)}
+.copies{position:relative;margin:6px 6px 44px 0}
+.copy-back{position:absolute;inset:0;transform:translate(-7px,9px);background:var(--pink);border:1.5px solid var(--ink);border-radius:3px;
+  background-image:radial-gradient(rgba(180,47,38,.16) .9px,transparent 1.1px);background-size:4px 4px}
+.copy-back span{position:absolute;bottom:-1px;left:4px;transform:translateY(100%);font-size:15px;font-weight:700;padding:2px 0;color:var(--ink)}
+.copy{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;padding:14px 16px 16px}
+.copy-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1.5px dashed var(--ink);padding-bottom:8px;margin-bottom:8px}
+.copy-head b{font-size:16px}
+.copy-head small{display:block;color:var(--muted);font-size:15px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:16px}
+.line span:first-child{color:var(--muted)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:8px;padding-top:8px}
+.total b{font-size:17px}
+.total .num{font-size:30px;font-weight:700}
+.stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);font-family:var(--f-head);font-weight:700;font-size:16px;padding:3px 10px;border-radius:4px;transform:rotate(-3deg);mix-blend-mode:multiply;white-space:nowrap}
+.strand-note svg{width:64px;height:64px;flex:none}
+
+/* ---------- intermediate states ---------- */
+.state{padding:14px 18px 18px;border-bottom:1.5px dashed var(--ink)}
+.state:last-child{border-bottom:0}
+.state h3{font-size:15px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.wait{border:1.5px solid var(--ink);border-radius:6px;padding:12px 14px}
+.wait b{font-size:18px;display:block;margin-bottom:6px}
+.wait ol{list-style:none;padding:0;margin:0;display:flex;gap:6px}
+.wait li{flex:1;border:1.5px solid var(--ink);border-radius:3px;padding:6px 6px;font-size:15px;text-align:center;font-weight:700}
+.wait li.done{background:var(--ink);color:var(--paper)}
+.wait li.now{background:var(--bluetint)}
+.alert{border:2px solid var(--red);border-radius:6px;padding:12px 14px;background:var(--paper)}
+.alert b{display:flex;gap:8px;align-items:center;font-size:17px;color:var(--red)}
+.alert p{margin:4px 0 0;font-size:16px}
+
+/* ---------- dues ---------- */
+.tiers{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--paper)}
+.opt input{width:22px;height:22px;margin:0;accent-color:var(--ink);flex:none}
+.opt .lab{flex:1;font-weight:700;font-size:17px;line-height:1.25}
+.opt .lab small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.opt .lab{flex:0 1 auto}
+.opt .leader{flex:1 1 0;border-bottom:2px dotted var(--muted);transform:translateY(-5px);min-width:16px}
+.opt .price{font-size:21px;font-weight:700}
+.opt:has(input:checked){background:var(--bluetint);border-width:2.5px;padding:7px 13px}
+.opt:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.opt input:focus-visible{outline:none}
+/* kartisiya strip: printed, not interactive */
+.ticket{display:flex;border:1.5px solid var(--ink);border-radius:4px;margin:0 0 6px;background:var(--paper)}
+.cell{flex:1;padding:8px 8px 10px;text-align:center;position:relative;min-height:84px}
+.cell+.cell{border-inline-start:1.5px dashed var(--ink)}
+.cell .k{font-size:15px;font-weight:700;color:var(--muted)}
+.cell .v{font-size:20px;font-weight:700;display:block}
+.cell .d{font-size:15px;color:var(--muted)}
+.cell.now{background:var(--bluetint)}
+.cell.paid{padding-top:36px}
+.cell .punch{position:absolute;top:8px;left:50%;margin-left:-11px;width:22px;height:22px;border-radius:50%;background:var(--hole);box-shadow:inset 0 0 0 2px var(--red);mix-blend-mode:multiply}
+.cell.paid .k{color:var(--red)}
+.punch.fresh{animation:punch .18s ease-out}
+.stamp.fresh{animation:stamp .18s ease-out}
+@keyframes stamp{from{transform:rotate(-3deg) scale(1.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+@keyframes punch{from{transform:scale(.2)}to{transform:scale(1)}}
+.ticket-note{font-size:15px;color:var(--muted);margin:0 0 16px}
+.method-panel{border:1.5px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;padding:12px 14px;margin:-9px 0 8px;background:var(--paper)}
+.method-panel p{margin:0 0 8px;font-size:16px}
+.outline-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:700;font-size:17px;cursor:pointer;color:var(--ink);text-decoration:none}
+.copyrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dotted var(--muted)}
+.copyrow:last-child{border-bottom:0}
+.copyrow span{font-size:15px;color:var(--muted);display:block}
+.copyrow b{font-size:18px}
+.copybtn{min-height:48px;min-width:72px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;font-weight:700;font-size:15px;cursor:pointer}
+.opt.with-panel:has(input:checked){border-radius:8px 8px 0 0}
+
+/* ---------- settings ---------- */
+.settings-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+@media (min-width:1024px){.settings-wrap{grid-template-columns:minmax(0,680px) 360px}}
+.sheet{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;overflow:clip}
+@media (max-width:440px){.sheet{border-radius:0;border-left:0;border-right:0}}
+.sheet-head{padding:18px 20px 14px;border-bottom:1.5px solid var(--ink);display:flex;gap:12px;align-items:flex-start}
+.sheet-head h2{font-family:var(--f-head);font-weight:700;font-size:28px;margin:0;line-height:1.15}
+.sheet-head p{margin:4px 0 0;font-size:16px}
+.sec{padding:18px 20px 20px;border-bottom:1.5px solid var(--ink)}
+.sec h3{font-family:var(--f-head);font-weight:700;font-size:21px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.sec h3 .n{font-size:15px;border:1.5px solid var(--ink);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;flex:none}
+.sec .hint{margin:0 0 14px;font-size:16px;color:var(--muted)}
+.tier-row{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:8px;align-items:stretch;margin-bottom:8px}
+.tier-row .iconbtn{height:auto;min-height:56px}
+.tier-warn[hidden]{display:none!important}
+.tier-warn{grid-column:1 / -1;color:var(--red);font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;margin-top:-2px}
+.tier-row .f{margin:0}
+.iconbtn{width:48px;height:56px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center}
+.iconbtn svg{width:20px;height:20px}
+.addbtn{min-height:48px;border:1.5px dashed var(--ink);border-radius:8px;background:transparent;font-weight:700;font-size:16px;padding:0 16px;cursor:pointer;width:100%}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.stepper button{width:52px;height:52px;border:0;background:transparent;font-size:24px;font-weight:700;cursor:pointer}
+.stepper output{min-width:56px;text-align:center;font-size:22px;font-weight:700;border-inline:1.5px solid var(--ink);line-height:52px}
+.inline-field{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0}
+.inline-field>span{font-weight:700}
+.member-sees{margin:16px 0 0;border:1.5px dashed var(--ink);border-radius:6px;padding:10px 12px;background:var(--bluetint);font-size:16px}
+.member-sees b{display:block;font-size:15px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-top:1px dotted var(--muted);padding:6px 0}
+.switch-row:first-of-type{border-top:0}
+.switch-row .lab{font-weight:700;font-size:17px}
+.switch-row .lab small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.switch{position:relative;width:68px;height:40px;border-radius:20px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer;flex:none;padding:0}
+.switch::before{content:"";position:absolute;inset:-6px -4px}
+.switch::after{content:"";position:absolute;top:4px;right:4px;width:29px;height:29px;border-radius:50%;background:var(--ink);transition:right .15s}
+.switch[aria-checked="true"]{background:var(--ink)}
+.switch[aria-checked="true"]::after{right:32px;background:var(--paper)}
+.switch-state{font-size:15px;font-weight:700;min-width:44px;text-align:center}
+.sub-fields{padding:0 0 10px}
+.sub-fields[hidden]{display:none}
+.fieldrule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,232px);gap:10px;align-items:center;padding:8px 0;border-top:1px dotted var(--muted)}
+.fieldrule:first-of-type{border-top:0}
+.fieldrule .lab{font-weight:700}
+.fieldrule .lab small{display:block;font-weight:400;color:var(--muted);font-size:15px}
+.fieldrule .seg{margin:0}
+.fieldrule .seg button{min-height:48px;font-size:15px}
+.fixed{font-size:15px;color:var(--muted);font-weight:700}
+.cats{list-style:none;margin:0 0 10px;padding:0;counter-reset:c}
+.cat{display:grid;grid-template-columns:28px minmax(0,1fr) 48px 48px auto;gap:6px;align-items:center;margin-bottom:8px}
+.cat .pos{font-family:var(--f-head);font-weight:700;color:var(--muted);text-align:center}
+.cat input{min-height:52px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);padding:0 10px;font-size:17px;width:100%}
+.cat .iconbtn{height:52px}
+.cat .iconbtn[disabled]{opacity:.35;cursor:default}
+.textbtn{min-height:52px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;font-weight:700;font-size:15px;padding:0 10px;cursor:pointer}
+details.archive{margin:8px 0 12px;border-top:1px dotted var(--muted);padding-top:8px}
+details.archive summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.arch-row{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.add-cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.add-cat input{min-height:52px;border:1.5px solid var(--ink);border-radius:6px;background:var(--paper);padding:0 10px;font-size:17px}
+.savebar{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:2px solid var(--ink);padding:12px 20px 14px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.savebar .status{font-weight:700;font-size:16px}
+.savebar .primary{width:auto;min-width:180px;padding:0 24px}
+@media (max-width:440px){.savebar .primary{width:100%}}
+.preview{position:sticky;top:20px}
+.preview .phone{min-height:0;border-radius:26px}
+.preview .cap{font-weight:700;font-size:16px;margin:0 0 8px;color:var(--muted)}
+.mini{padding:14px 16px 16px}
+.mini .title{font-size:24px}
+.mini .opt{min-height:50px}
+@media (max-width:1023px){.preview{display:none}}
+@media (min-width:1024px){.member-sees.mobile-only{display:none}}
+@media (max-width:520px){.tier-row{grid-template-columns:minmax(0,1fr) 48px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dotted var(--muted)}.tier-row .f:first-child{grid-column:1 / -1}}
+/* riso flyer layer: big printed coil bleeding off the edge, behind the headline only, never behind controls */
+.screen,.sheet-head{position:relative}
+.bleed{position:absolute;top:-56px;left:-86px;width:230px;height:230px;pointer-events:none;z-index:0;overflow:visible}
+.b1{fill:none;stroke:#E9B9B1;stroke-width:3.2;transform:translate(1.5px,1px)}
+.b2{fill:none;stroke:#C7D0E6;stroke-width:1.6}
+.screen>*:not(.bleed),.sheet-head>*:not(.bleed){position:relative;z-index:1}
+.headclip{position:relative;overflow:hidden;margin:-18px -18px 0;padding:18px 18px 0}
+.emb-ring{fill:none;stroke:var(--red);stroke-width:3;mix-blend-mode:multiply;transform:translate(1.5px,1px)}
+.strand-note{position:relative;min-height:150px;padding-left:120px;margin:4px 0 10px}
+.strand-note svg{position:absolute;left:-58px;top:-4px;width:160px;height:160px}
+.strand-note span{font-size:16px}
+.wa{display:block;margin:6px auto 0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="coil" viewBox="0 0 100 100"><path class="coil" d="M55.0,50.0 L55.1,50.3 L55.1,50.6 L55.1,50.9 L55.1,51.2 L55.1,51.5 L55.1,51.8 L55.0,52.1 L54.9,52.5 L54.9,52.8 L54.7,53.1 L54.6,53.4 L54.5,53.7 L54.3,54.0 L54.1,54.3 L53.9,54.5 L53.7,54.8 L53.4,55.1 L53.1,55.3 L52.9,55.5 L52.6,55.8 L52.2,56.0 L51.9,56.1 L51.6,56.3 L51.2,56.4 L50.9,56.6 L50.5,56.7 L50.1,56.8 L49.7,56.8 L49.3,56.9 L48.9,56.9 L48.5,56.9 L48.1,56.8 L47.7,56.8 L47.3,56.7 L46.9,56.6 L46.5,56.4 L46.1,56.3 L45.7,56.1 L45.3,55.9 L44.9,55.6 L44.6,55.4 L44.2,55.1 L43.9,54.8 L43.5,54.5 L43.2,54.1 L43.0,53.8 L42.7,53.4 L42.5,53.0 L42.2,52.6 L42.0,52.1 L41.9,51.7 L41.7,51.2 L41.6,50.8 L41.5,50.3 L41.4,49.8 L41.4,49.3 L41.4,48.8 L41.4,48.3 L41.5,47.8 L41.5,47.2 L41.6,46.7 L41.8,46.2 L42.0,45.7 L42.2,45.3 L42.4,44.8 L42.7,44.3 L43.0,43.9 L43.3,43.4 L43.6,43.0 L44.0,42.6 L44.4,42.2 L44.8,41.8 L45.3,41.5 L45.7,41.2 L46.2,40.9 L46.7,40.6 L47.3,40.4 L47.8,40.2 L48.4,40.0 L48.9,39.9 L49.5,39.7 L50.1,39.7 L50.7,39.6 L51.3,39.6 L51.9,39.7 L52.5,39.7 L53.1,39.8 L53.7,40.0 L54.3,40.1 L54.9,40.3 L55.5,40.6 L56.1,40.9 L56.6,41.2 L57.2,41.5 L57.7,41.9 L58.2,42.3 L58.7,42.7 L59.1,43.2 L59.6,43.7 L60.0,44.2 L60.3,44.8 L60.7,45.4 L61.0,46.0 L61.3,46.6 L61.5,47.2 L61.7,47.9 L61.9,48.6 L62.0,49.2 L62.1,49.9 L62.1,50.6 L62.1,51.3 L62.1,52.0 L62.0,52.8 L61.9,53.5 L61.8,54.2 L61.6,54.9 L61.3,55.5 L61.0,56.2 L60.7,56.9 L60.4,57.5 L60.0,58.1 L59.5,58.8 L59.0,59.3 L58.5,59.9 L58.0,60.4 L57.4,60.9 L56.8,61.4 L56.2,61.8 L55.5,62.2 L54.8,62.6 L54.1,62.9 L53.4,63.2 L52.6,63.4 L51.9,63.6 L51.1,63.7 L50.3,63.8 L49.5,63.9 L48.7,63.9 L47.9,63.9 L47.1,63.8 L46.3,63.7 L45.5,63.5 L44.7,63.3 L43.9,63.0 L43.1,62.7 L42.4,62.3 L41.6,61.9 L40.9,61.5 L40.2,61.0 L39.6,60.4 L38.9,59.9 L38.3,59.2 L37.8,58.6 L37.2,57.9 L36.8,57.2 L36.3,56.4 L35.9,55.7 L35.5,54.9 L35.2,54.0 L34.9,53.2 L34.7,52.3 L34.5,51.5 L34.4,50.6 L34.3,49.7 L34.3,48.8 L34.4,47.9 L34.4,46.9 L34.6,46.0 L34.8,45.1 L35.0,44.2 L35.3,43.4 L35.7,42.5 L36.1,41.7 L36.5,40.8 L37.0,40.0 L37.6,39.3 L38.1,38.5 L38.8,37.8 L39.5,37.1 L40.2,36.5 L40.9,35.9 L41.7,35.3 L42.6,34.8 L43.4,34.4 L44.3,34.0 L45.2,33.6 L46.2,33.3 L47.1,33.0 L48.1,32.8 L49.1,32.7 L50.1,32.6 L51.1,32.6 L52.1,32.6 L53.1,32.7 L54.1,32.8 L55.1,33.0 L56.1,33.3 L57.1,33.6 L58.1,34.0 L59.0,34.4 L59.9,34.9 L60.8,35.4 L61.7,36.0 L62.5,36.7 L63.3,37.4 L64.0,38.1 L64.8,38.9 L65.4,39.8 L66.0,40.6 L66.6,41.5 L67.1,42.5 L67.6,43.5 L68.0,44.5 L68.4,45.5 L68.7,46.5 L68.9,47.6 L69.1,48.7 L69.2,49.8 L69.2,50.9 L69.2,52.0 L69.1,53.1 L69.0,54.2 L68.7,55.3 L68.5,56.4 L68.1,57.5 L67.7,58.6 L67.3,59.6 L66.7,60.6 L66.1,61.6 L65.5,62.6 L64.8,63.5 L64.0,64.3 L63.2,65.2 L62.4,66.0 L61.5,66.7 L60.5,67.4 L59.5,68.0 L58.5,68.6 L57.5,69.1 L56.4,69.6 L55.2,70.0 L54.1,70.3 L52.9,70.6 L51.7,70.8 L50.5,70.9 L49.3,71.0 L48.1,71.0 L46.9,70.9 L45.7,70.7 L44.5,70.5 L43.3,70.2 L42.1,69.9 L41.0,69.5 L39.8,69.0 L38.7,68.4 L37.6,67.8 L36.6,67.1 L35.6,66.3 L34.6,65.5 L33.7,64.7 L32.9,63.7 L32.0,62.8 L31.3,61.7 L30.6,60.7 L29.9,59.6 L29.4,58.4 L28.9,57.2 L28.4,56.0 L28.0,54.8 L27.7,53.5 L27.5,52.2 L27.3,50.9 L27.3,49.6 L27.3,48.3 L27.3,47.0 L27.5,45.7 L27.7,44.4 L28.0,43.1 L28.4,41.8 L28.8,40.6 L29.3,39.3 L29.9,38.1 L30.6,37.0 L31.3,35.8 L32.1,34.7 L33.0,33.7 L33.9,32.7 L34.9,31.7 L35.9,30.8 L37.0,30.0 L38.2,29.2 L39.3,28.5 L40.6,27.9 L41.8,27.3 L43.1,26.8 L44.5,26.4 L45.8,26.1 L47.2,25.8 L48.6,25.6 L50.0,25.5 L51.4,25.5 L52.8,25.5 L54.2,25.7 L55.7,25.9 L57.1,26.2 L58.4,26.6 L59.8,27.0 L61.1,27.6 L62.4,28.2 L63.7,28.9 L64.9,29.7 L66.1,30.5 L67.3,31.4 L68.3,32.4 L69.4,33.5 L70.3,34.6 L71.3,35.7 L72.1,36.9 L72.9,38.2 L73.6,39.5 L74.2,40.9 L74.7,42.2 L75.2,43.7 L75.6,45.1 L75.9,46.6 L76.1,48.1 L76.3,49.6 L76.3,51.1 L76.3,52.6 L76.1,54.1 L75.9,55.6 L75.6,57.1 L75.2,58.6 L74.7,60.1 L74.2,61.5 L73.5,62.9 L72.8,64.3 L72.0,65.6 L71.1,66.9 L70.1,68.1 L69.1,69.3 L68.0,70.4 L66.8,71.5 L65.6,72.5 L64.3,73.4 L63.0,74.2 L61.6,75.0 L60.2,75.7 L58.7,76.3 L57.2,76.8 L55.6,77.2 L54.1,77.6 L52.5,77.8 L50.9,78.0 L49.3,78.1 L47.6,78.0 L46.0,77.9 L44.4,77.7 L42.8,77.4 L41.2,77.0 L39.7,76.5 L38.1,75.9 L36.6,75.3 L35.2,74.5 L33.7,73.7 L32.4,72.7 L31.0,71.7 L29.8,70.7 L28.6,69.5 L27.4,68.3 L26.4,67.0 L25.4,65.6 L24.4,64.2 L23.6,62.8 L22.9,61.2 L22.2,59.7 L21.6,58.1 L21.1,56.5 L20.8,54.8 L20.5,53.1 L20.3,51.4 L20.2,49.7 L20.2,48.0 L20.3,46.2 L20.5,44.5 L20.8,42.8 L21.2,41.1 L21.7,39.5 L22.3,37.8 L23.0,36.2 L23.7,34.7 L24.6,33.1 L25.6,31.7 L26.6,30.2 L27.7,28.9 L29.0,27.6 L30.2,26.4 L31.6,25.2 L33.0,24.1 L34.5,23.2 L36.0,22.2 L37.6,21.4 L39.3,20.7 L41.0,20.1 L42.7,19.5 L44.4,19.1 L46.2,18.8 L48.0,18.5 L49.8,18.4 L51.7,18.4 L53.5,18.5 L55.3,18.7 L57.1,19.0 L58.9,19.4 L60.7,19.9 L62.4,20.5 L64.1,21.2 L65.8,22.0 L67.4,22.9 L69.0,23.9 L70.5,25.0 L72.0,26.1 L73.3,27.4 L74.6,28.7 L75.9,30.1 L77.0,31.6 L78.1,33.2 L79.1,34.8 L80.0,36.5 L80.8,38.2 L81.5,40.0 L82.0,41.8 L82.5,43.6 L82.9,45.5 L83.2,47.4 L83.3,49.3 L83.4,51.2 L83.3,53.1 L83.1,55.1 L82.9,57.0 L82.5,58.9 L82.0,60.8 L81.4,62.6 L80.6,64.4 L79.8,66.2 L78.9,67.9 L77.9,69.6 L76.7,71.2 L75.5,72.7 L74.2,74.2 L72.8,75.6 L71.4,76.9 L69.8,78.2 L68.2,79.3 L66.5,80.4 L64.7,81.3 L62.9,82.2 L61.1,83.0 L59.2,83.6 L57.3,84.1 L55.3,84.6 L53.3,84.9 L51.3,85.1 L49.3,85.2 L47.2,85.1 L45.2,85.0 L43.2,84.7 L41.2,84.3 L39.2,83.8 L37.3,83.2 L35.3,82.5 L33.5,81.6 L31.6,80.7 L29.9,79.6 L28.2,78.5 L26.5,77.2 L24.9,75.9 L23.4,74.4 L22.0,72.9 L20.7,71.3 L19.5,69.6 L18.3,67.8 L17.3,66.0 L16.4,64.1 L15.6,62.2 L14.9,60.2 L14.3,58.2 L13.8,56.1 L13.4,54.0 L13.2,51.9 L13.1,49.8 L13.1,47.7 L13.2,45.5 L13.5,43.4 L13.9,41.3 L14.3,39.2 L15.0,37.2 L15.7,35.2 L16.6,33.2 L17.5,31.2 L18.6,29.4 L19.8,27.6 L21.1,25.8 L22.5,24.2 L24.0,22.6 L25.5,21.1 L27.2,19.6 L29.0,18.3 L30.8,17.1 L32.7,16.0 L34.6,15.0 L36.7,14.1 L38.7,13.4 L40.8,12.7 L43.0,12.2 L45.2,11.8 L47.4,11.5 L49.6,11.3 L51.8,11.3 L54.1,11.4 L56.3,11.6 L58.5,12.0 L60.7,12.5 L62.8,13.1 L65.0,13.9 L67.1,14.7 L69.1,15.7 L71.1,16.8 L73.0,18.0 L74.8,19.3 L76.6,20.8 L78.3,22.3 L79.9,23.9 L81.4,25.7 L82.8,27.5 L84.1,29.4 L85.3,31.3 L86.3,33.4 L87.3,35.5 L88.1,37.6 L88.9,39.8 L89.4,42.0 L89.9,44.3 L90.2,46.6 L90.4,48.9 L90.5,51.3 L90.4,53.6 L90.2,55.9 L89.8,58.3 L89.4,60.5 L88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/><path class="coil-stitch" d="M52.4,50.0 L57.6,50.0 M52.6,51.5 L57.1,54.1 M51.8,53.1 L54.5,57.5 M50.1,54.2 L50.1,59.4 M47.7,54.2 L45.2,58.7 M45.5,52.8 L41.0,55.5 M44.1,50.2 L38.9,50.3 M44.3,47.0 L39.7,44.5 M46.2,44.0 L43.4,39.6 M49.6,42.3 L49.4,37.1 M53.7,42.6 L56.1,38.0 M57.4,45.1 L61.7,42.3 M59.4,49.4 L64.6,49.1 M59.0,54.4 L63.7,56.7 M56.0,58.8 L58.9,63.1 M50.9,61.1 L51.3,66.3 M45.0,60.6 L42.8,65.3 M39.9,57.1 L35.6,60.1 M37.1,51.2 L32.0,51.7 M37.7,44.4 L32.9,42.3 M41.7,38.6 L38.7,34.4 M48.4,35.4 L47.8,30.2 M56.1,36.0 L58.1,31.2 M62.7,40.5 L66.8,37.4 M66.3,47.9 L71.5,47.3 M65.7,56.5 L70.5,58.5 M60.8,63.9 L64.0,68.0 M52.6,68.0 L53.3,73.2 M43.1,67.5 L41.2,72.3 M34.9,62.1 L30.8,65.4 M30.3,53.1 L25.2,53.9 M30.8,42.7 L25.9,40.9 M36.5,33.7 L33.2,29.7 M46.3,28.6 L45.4,23.5 M57.6,29.0 L59.3,24.1 M67.4,35.1 L71.3,31.8 M73.0,45.6 L78.2,44.6 M72.7,57.8 L77.7,59.5 M66.3,68.5 L69.7,72.4 M55.1,74.7 L56.2,79.8 M42.0,74.5 L40.4,79.5 M30.5,67.8 L26.6,71.3 M23.7,55.9 L18.6,57.0 M23.7,41.9 L18.7,40.4 M30.7,29.5 L27.2,25.7 M43.3,22.1 L42.1,17.0 M58.2,21.9 L59.6,16.9 M71.5,29.2 L75.2,25.6 M79.5,42.4 L84.6,41.1 M80.0,58.2 L85.0,59.6 M72.4,72.4 L76.1,76.1 M58.5,81.1 L59.9,86.1 M41.8,81.8 L40.5,86.8 M26.8,74.0 L23.1,77.7 M17.4,59.5 L12.4,60.9 M16.4,41.9 L11.3,40.7 M24.4,25.9 L20.6,22.4 M39.5,15.8 L38.0,10.9 M57.9,14.5 L59.1,9.5 M74.8,22.7 L78.3,18.9 M85.7,38.4 L90.6,36.8 M87.3,57.7 L92.4,58.8 M79.0,75.6 L82.9,79.0 M62.7,87.1 L64.4,92.1 M42.5,89.1 L41.6,94.2 M23.7,80.7 L20.4,84.7 M11.4,63.9 L6.5,65.7"/></symbol>
+    <symbol id="coil-you" viewBox="0 0 100 100"><path class="coil" d="M55.0,50.0 L55.1,50.3 L55.1,50.6 L55.1,50.9 L55.1,51.2 L55.1,51.5 L55.1,51.8 L55.0,52.1 L54.9,52.5 L54.9,52.8 L54.7,53.1 L54.6,53.4 L54.5,53.7 L54.3,54.0 L54.1,54.3 L53.9,54.5 L53.7,54.8 L53.4,55.1 L53.1,55.3 L52.9,55.5 L52.6,55.8 L52.2,56.0 L51.9,56.1 L51.6,56.3 L51.2,56.4 L50.9,56.6 L50.5,56.7 L50.1,56.8 L49.7,56.8 L49.3,56.9 L48.9,56.9 L48.5,56.9 L48.1,56.8 L47.7,56.8 L47.3,56.7 L46.9,56.6 L46.5,56.4 L46.1,56.3 L45.7,56.1 L45.3,55.9 L44.9,55.6 L44.6,55.4 L44.2,55.1 L43.9,54.8 L43.5,54.5 L43.2,54.1 L43.0,53.8 L42.7,53.4 L42.5,53.0 L42.2,52.6 L42.0,52.1 L41.9,51.7 L41.7,51.2 L41.6,50.8 L41.5,50.3 L41.4,49.8 L41.4,49.3 L41.4,48.8 L41.4,48.3 L41.5,47.8 L41.5,47.2 L41.6,46.7 L41.8,46.2 L42.0,45.7 L42.2,45.3 L42.4,44.8 L42.7,44.3 L43.0,43.9 L43.3,43.4 L43.6,43.0 L44.0,42.6 L44.4,42.2 L44.8,41.8 L45.3,41.5 L45.7,41.2 L46.2,40.9 L46.7,40.6 L47.3,40.4 L47.8,40.2 L48.4,40.0 L48.9,39.9 L49.5,39.7 L50.1,39.7 L50.7,39.6 L51.3,39.6 L51.9,39.7 L52.5,39.7 L53.1,39.8 L53.7,40.0 L54.3,40.1 L54.9,40.3 L55.5,40.6 L56.1,40.9 L56.6,41.2 L57.2,41.5 L57.7,41.9 L58.2,42.3 L58.7,42.7 L59.1,43.2 L59.6,43.7 L60.0,44.2 L60.3,44.8 L60.7,45.4 L61.0,46.0 L61.3,46.6 L61.5,47.2 L61.7,47.9 L61.9,48.6 L62.0,49.2 L62.1,49.9 L62.1,50.6 L62.1,51.3 L62.1,52.0 L62.0,52.8 L61.9,53.5 L61.8,54.2 L61.6,54.9 L61.3,55.5 L61.0,56.2 L60.7,56.9 L60.4,57.5 L60.0,58.1 L59.5,58.8 L59.0,59.3 L58.5,59.9 L58.0,60.4 L57.4,60.9 L56.8,61.4 L56.2,61.8 L55.5,62.2 L54.8,62.6 L54.1,62.9 L53.4,63.2 L52.6,63.4 L51.9,63.6 L51.1,63.7 L50.3,63.8 L49.5,63.9 L48.7,63.9 L47.9,63.9 L47.1,63.8 L46.3,63.7 L45.5,63.5 L44.7,63.3 L43.9,63.0 L43.1,62.7 L42.4,62.3 L41.6,61.9 L40.9,61.5 L40.2,61.0 L39.6,60.4 L38.9,59.9 L38.3,59.2 L37.8,58.6 L37.2,57.9 L36.8,57.2 L36.3,56.4 L35.9,55.7 L35.5,54.9 L35.2,54.0 L34.9,53.2 L34.7,52.3 L34.5,51.5 L34.4,50.6 L34.3,49.7 L34.3,48.8 L34.4,47.9 L34.4,46.9 L34.6,46.0 L34.8,45.1 L35.0,44.2 L35.3,43.4 L35.7,42.5 L36.1,41.7 L36.5,40.8 L37.0,40.0 L37.6,39.3 L38.1,38.5 L38.8,37.8 L39.5,37.1 L40.2,36.5 L40.9,35.9 L41.7,35.3 L42.6,34.8 L43.4,34.4 L44.3,34.0 L45.2,33.6 L46.2,33.3 L47.1,33.0 L48.1,32.8 L49.1,32.7 L50.1,32.6 L51.1,32.6 L52.1,32.6 L53.1,32.7 L54.1,32.8 L55.1,33.0 L56.1,33.3 L57.1,33.6 L58.1,34.0 L59.0,34.4 L59.9,34.9 L60.8,35.4 L61.7,36.0 L62.5,36.7 L63.3,37.4 L64.0,38.1 L64.8,38.9 L65.4,39.8 L66.0,40.6 L66.6,41.5 L67.1,42.5 L67.6,43.5 L68.0,44.5 L68.4,45.5 L68.7,46.5 L68.9,47.6 L69.1,48.7 L69.2,49.8 L69.2,50.9 L69.2,52.0 L69.1,53.1 L69.0,54.2 L68.7,55.3 L68.5,56.4 L68.1,57.5 L67.7,58.6 L67.3,59.6 L66.7,60.6 L66.1,61.6 L65.5,62.6 L64.8,63.5 L64.0,64.3 L63.2,65.2 L62.4,66.0 L61.5,66.7 L60.5,67.4 L59.5,68.0 L58.5,68.6 L57.5,69.1 L56.4,69.6 L55.2,70.0 L54.1,70.3 L52.9,70.6 L51.7,70.8 L50.5,70.9 L49.3,71.0 L48.1,71.0 L46.9,70.9 L45.7,70.7 L44.5,70.5 L43.3,70.2 L42.1,69.9 L41.0,69.5 L39.8,69.0 L38.7,68.4 L37.6,67.8 L36.6,67.1 L35.6,66.3 L34.6,65.5 L33.7,64.7 L32.9,63.7 L32.0,62.8 L31.3,61.7 L30.6,60.7 L29.9,59.6 L29.4,58.4 L28.9,57.2 L28.4,56.0 L28.0,54.8 L27.7,53.5 L27.5,52.2 L27.3,50.9 L27.3,49.6 L27.3,48.3 L27.3,47.0 L27.5,45.7 L27.7,44.4 L28.0,43.1 L28.4,41.8 L28.8,40.6 L29.3,39.3 L29.9,38.1 L30.6,37.0 L31.3,35.8 L32.1,34.7 L33.0,33.7 L33.9,32.7 L34.9,31.7 L35.9,30.8 L37.0,30.0 L38.2,29.2 L39.3,28.5 L40.6,27.9 L41.8,27.3 L43.1,26.8 L44.5,26.4 L45.8,26.1 L47.2,25.8 L48.6,25.6 L50.0,25.5 L51.4,25.5 L52.8,25.5 L54.2,25.7 L55.7,25.9 L57.1,26.2 L58.4,26.6 L59.8,27.0 L61.1,27.6 L62.4,28.2 L63.7,28.9 L64.9,29.7 L66.1,30.5 L67.3,31.4 L68.3,32.4 L69.4,33.5 L70.3,34.6 L71.3,35.7 L72.1,36.9 L72.9,38.2 L73.6,39.5 L74.2,40.9 L74.7,42.2 L75.2,43.7 L75.6,45.1 L75.9,46.6 L76.1,48.1 L76.3,49.6 L76.3,51.1 L76.3,52.6 L76.1,54.1 L75.9,55.6 L75.6,57.1 L75.2,58.6 L74.7,60.1 L74.2,61.5 L73.5,62.9 L72.8,64.3 L72.0,65.6 L71.1,66.9 L70.1,68.1 L69.1,69.3 L68.0,70.4 L66.8,71.5 L65.6,72.5 L64.3,73.4 L63.0,74.2 L61.6,75.0 L60.2,75.7 L58.7,76.3 L57.2,76.8 L55.6,77.2 L54.1,77.6 L52.5,77.8 L50.9,78.0 L49.3,78.1 L47.6,78.0 L46.0,77.9 L44.4,77.7 L42.8,77.4 L41.2,77.0 L39.7,76.5 L38.1,75.9 L36.6,75.3 L35.2,74.5 L33.7,73.7 L32.4,72.7 L31.0,71.7 L29.8,70.7 L28.6,69.5 L27.4,68.3 L26.4,67.0 L25.4,65.6 L24.4,64.2 L23.6,62.8 L22.9,61.2 L22.2,59.7 L21.6,58.1 L21.1,56.5 L20.8,54.8 L20.5,53.1 L20.3,51.4 L20.2,49.7 L20.2,48.0 L20.3,46.2 L20.5,44.5 L20.8,42.8 L21.2,41.1 L21.7,39.5 L22.3,37.8 L23.0,36.2 L23.7,34.7 L24.6,33.1 L25.6,31.7 L26.6,30.2 L27.7,28.9 L29.0,27.6 L30.2,26.4 L31.6,25.2 L33.0,24.1 L34.5,23.2 L36.0,22.2 L37.6,21.4 L39.3,20.7 L41.0,20.1 L42.7,19.5 L44.4,19.1 L46.2,18.8 L48.0,18.5 L49.8,18.4 L51.7,18.4 L53.5,18.5 L55.3,18.7 L57.1,19.0 L58.9,19.4 L60.7,19.9 L62.4,20.5 L64.1,21.2 L65.8,22.0 L67.4,22.9 L69.0,23.9 L70.5,25.0 L72.0,26.1 L73.3,27.4 L74.6,28.7 L75.9,30.1 L77.0,31.6 L78.1,33.2 L79.1,34.8 L80.0,36.5 L80.8,38.2 L81.5,40.0 L82.0,41.8 L82.5,43.6 L82.9,45.5 L83.2,47.4 L83.3,49.3 L83.4,51.2 L83.3,53.1 L83.1,55.1 L82.9,57.0 L82.5,58.9 L82.0,60.8 L81.4,62.6 L80.6,64.4 L79.8,66.2 L78.9,67.9 L77.9,69.6 L76.7,71.2 L75.5,72.7 L74.2,74.2 L72.8,75.6 L71.4,76.9 L69.8,78.2 L68.2,79.3 L66.5,80.4 L64.7,81.3 L62.9,82.2 L61.1,83.0 L59.2,83.6 L57.3,84.1 L55.3,84.6 L53.3,84.9 L51.3,85.1 L49.3,85.2 L47.2,85.1 L45.2,85.0 L43.2,84.7 L41.2,84.3 L39.2,83.8 L37.3,83.2 L35.3,82.5 L33.5,81.6 L31.6,80.7 L29.9,79.6 L28.2,78.5 L26.5,77.2 L24.9,75.9 L23.4,74.4 L22.0,72.9 L20.7,71.3 L19.5,69.6 L18.3,67.8 L17.3,66.0 L16.4,64.1 L15.6,62.2 L14.9,60.2 L14.3,58.2 L13.8,56.1 L13.4,54.0 L13.2,51.9 L13.1,49.8 L13.1,47.7 L13.2,45.5 L13.5,43.4 L13.9,41.3 L14.3,39.2 L15.0,37.2 L15.7,35.2 L16.6,33.2 L17.5,31.2 L18.6,29.4 L19.8,27.6 L21.1,25.8 L22.5,24.2 L24.0,22.6 L25.5,21.1 L27.2,19.6 L29.0,18.3 L30.8,17.1 L32.7,16.0 L34.6,15.0 L36.7,14.1 L38.7,13.4 L40.8,12.7 L43.0,12.2 L45.2,11.8 L47.4,11.5 L49.6,11.3 L51.8,11.3 L54.1,11.4 L56.3,11.6 L58.5,12.0 L60.7,12.5 L62.8,13.1 L65.0,13.9 L67.1,14.7 L69.1,15.7 L71.1,16.8 L73.0,18.0 L74.8,19.3 L76.6,20.8 L78.3,22.3 L79.9,23.9 L81.4,25.7 L82.8,27.5 L84.1,29.4 L85.3,31.3 L86.3,33.4 L87.3,35.5 L88.1,37.6 L88.9,39.8 L89.4,42.0 L89.9,44.3 L90.2,46.6 L90.4,48.9 L90.5,51.3 L90.4,53.6 L90.2,55.9 L89.8,58.3 L89.4,60.5 L88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/><path class="coil-stitch" d="M52.4,50.0 L57.6,50.0 M52.6,51.5 L57.1,54.1 M51.8,53.1 L54.5,57.5 M50.1,54.2 L50.1,59.4 M47.7,54.2 L45.2,58.7 M45.5,52.8 L41.0,55.5 M44.1,50.2 L38.9,50.3 M44.3,47.0 L39.7,44.5 M46.2,44.0 L43.4,39.6 M49.6,42.3 L49.4,37.1 M53.7,42.6 L56.1,38.0 M57.4,45.1 L61.7,42.3 M59.4,49.4 L64.6,49.1 M59.0,54.4 L63.7,56.7 M56.0,58.8 L58.9,63.1 M50.9,61.1 L51.3,66.3 M45.0,60.6 L42.8,65.3 M39.9,57.1 L35.6,60.1 M37.1,51.2 L32.0,51.7 M37.7,44.4 L32.9,42.3 M41.7,38.6 L38.7,34.4 M48.4,35.4 L47.8,30.2 M56.1,36.0 L58.1,31.2 M62.7,40.5 L66.8,37.4 M66.3,47.9 L71.5,47.3 M65.7,56.5 L70.5,58.5 M60.8,63.9 L64.0,68.0 M52.6,68.0 L53.3,73.2 M43.1,67.5 L41.2,72.3 M34.9,62.1 L30.8,65.4 M30.3,53.1 L25.2,53.9 M30.8,42.7 L25.9,40.9 M36.5,33.7 L33.2,29.7 M46.3,28.6 L45.4,23.5 M57.6,29.0 L59.3,24.1 M67.4,35.1 L71.3,31.8 M73.0,45.6 L78.2,44.6 M72.7,57.8 L77.7,59.5 M66.3,68.5 L69.7,72.4 M55.1,74.7 L56.2,79.8 M42.0,74.5 L40.4,79.5 M30.5,67.8 L26.6,71.3 M23.7,55.9 L18.6,57.0 M23.7,41.9 L18.7,40.4 M30.7,29.5 L27.2,25.7 M43.3,22.1 L42.1,17.0 M58.2,21.9 L59.6,16.9 M71.5,29.2 L75.2,25.6 M79.5,42.4 L84.6,41.1 M80.0,58.2 L85.0,59.6 M72.4,72.4 L76.1,76.1 M58.5,81.1 L59.9,86.1 M41.8,81.8 L40.5,86.8 M26.8,74.0 L23.1,77.7 M17.4,59.5 L12.4,60.9 M16.4,41.9 L11.3,40.7 M24.4,25.9 L20.6,22.4 M39.5,15.8 L38.0,10.9 M57.9,14.5 L59.1,9.5 M74.8,22.7 L78.3,18.9 M85.7,38.4 L90.6,36.8 M87.3,57.7 L92.4,58.8 M79.0,75.6 L82.9,79.0 M62.7,87.1 L64.4,92.1 M42.5,89.1 L41.6,94.2 M23.7,80.7 L20.4,84.7 M11.4,63.9 L6.5,65.7"/><path class="coil-you" d="M88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/></symbol>
+    <symbol id="emblem" viewBox="0 0 100 100"><path class="coil" d="M55.0,50.0 L55.1,50.3 L55.1,50.6 L55.1,50.9 L55.1,51.2 L55.1,51.5 L55.1,51.8 L55.0,52.1 L54.9,52.5 L54.9,52.8 L54.7,53.1 L54.6,53.4 L54.5,53.7 L54.3,54.0 L54.1,54.3 L53.9,54.5 L53.7,54.8 L53.4,55.1 L53.1,55.3 L52.9,55.5 L52.6,55.8 L52.2,56.0 L51.9,56.1 L51.6,56.3 L51.2,56.4 L50.9,56.6 L50.5,56.7 L50.1,56.8 L49.7,56.8 L49.3,56.9 L48.9,56.9 L48.5,56.9 L48.1,56.8 L47.7,56.8 L47.3,56.7 L46.9,56.6 L46.5,56.4 L46.1,56.3 L45.7,56.1 L45.3,55.9 L44.9,55.6 L44.6,55.4 L44.2,55.1 L43.9,54.8 L43.5,54.5 L43.2,54.1 L43.0,53.8 L42.7,53.4 L42.5,53.0 L42.2,52.6 L42.0,52.1 L41.9,51.7 L41.7,51.2 L41.6,50.8 L41.5,50.3 L41.4,49.8 L41.4,49.3 L41.4,48.8 L41.4,48.3 L41.5,47.8 L41.5,47.2 L41.6,46.7 L41.8,46.2 L42.0,45.7 L42.2,45.3 L42.4,44.8 L42.7,44.3 L43.0,43.9 L43.3,43.4 L43.6,43.0 L44.0,42.6 L44.4,42.2 L44.8,41.8 L45.3,41.5 L45.7,41.2 L46.2,40.9 L46.7,40.6 L47.3,40.4 L47.8,40.2 L48.4,40.0 L48.9,39.9 L49.5,39.7 L50.1,39.7 L50.7,39.6 L51.3,39.6 L51.9,39.7 L52.5,39.7 L53.1,39.8 L53.7,40.0 L54.3,40.1 L54.9,40.3 L55.5,40.6 L56.1,40.9 L56.6,41.2 L57.2,41.5 L57.7,41.9 L58.2,42.3 L58.7,42.7 L59.1,43.2 L59.6,43.7 L60.0,44.2 L60.3,44.8 L60.7,45.4 L61.0,46.0 L61.3,46.6 L61.5,47.2 L61.7,47.9 L61.9,48.6 L62.0,49.2 L62.1,49.9 L62.1,50.6 L62.1,51.3 L62.1,52.0 L62.0,52.8 L61.9,53.5 L61.8,54.2 L61.6,54.9 L61.3,55.5 L61.0,56.2 L60.7,56.9 L60.4,57.5 L60.0,58.1 L59.5,58.8 L59.0,59.3 L58.5,59.9 L58.0,60.4 L57.4,60.9 L56.8,61.4 L56.2,61.8 L55.5,62.2 L54.8,62.6 L54.1,62.9 L53.4,63.2 L52.6,63.4 L51.9,63.6 L51.1,63.7 L50.3,63.8 L49.5,63.9 L48.7,63.9 L47.9,63.9 L47.1,63.8 L46.3,63.7 L45.5,63.5 L44.7,63.3 L43.9,63.0 L43.1,62.7 L42.4,62.3 L41.6,61.9 L40.9,61.5 L40.2,61.0 L39.6,60.4 L38.9,59.9 L38.3,59.2 L37.8,58.6 L37.2,57.9 L36.8,57.2 L36.3,56.4 L35.9,55.7 L35.5,54.9 L35.2,54.0 L34.9,53.2 L34.7,52.3 L34.5,51.5 L34.4,50.6 L34.3,49.7 L34.3,48.8 L34.4,47.9 L34.4,46.9 L34.6,46.0 L34.8,45.1 L35.0,44.2 L35.3,43.4 L35.7,42.5 L36.1,41.7 L36.5,40.8 L37.0,40.0 L37.6,39.3 L38.1,38.5 L38.8,37.8 L39.5,37.1 L40.2,36.5 L40.9,35.9 L41.7,35.3 L42.6,34.8 L43.4,34.4 L44.3,34.0 L45.2,33.6 L46.2,33.3 L47.1,33.0 L48.1,32.8 L49.1,32.7 L50.1,32.6 L51.1,32.6 L52.1,32.6 L53.1,32.7 L54.1,32.8 L55.1,33.0 L56.1,33.3 L57.1,33.6 L58.1,34.0 L59.0,34.4 L59.9,34.9 L60.8,35.4 L61.7,36.0 L62.5,36.7 L63.3,37.4 L64.0,38.1 L64.8,38.9 L65.4,39.8 L66.0,40.6 L66.6,41.5 L67.1,42.5 L67.6,43.5 L68.0,44.5 L68.4,45.5 L68.7,46.5 L68.9,47.6 L69.1,48.7 L69.2,49.8 L69.2,50.9 L69.2,52.0 L69.1,53.1 L69.0,54.2 L68.7,55.3 L68.5,56.4 L68.1,57.5 L67.7,58.6 L67.3,59.6 L66.7,60.6 L66.1,61.6 L65.5,62.6 L64.8,63.5 L64.0,64.3 L63.2,65.2 L62.4,66.0 L61.5,66.7 L60.5,67.4 L59.5,68.0 L58.5,68.6 L57.5,69.1 L56.4,69.6 L55.2,70.0 L54.1,70.3 L52.9,70.6 L51.7,70.8 L50.5,70.9 L49.3,71.0 L48.1,71.0 L46.9,70.9 L45.7,70.7 L44.5,70.5 L43.3,70.2 L42.1,69.9 L41.0,69.5 L39.8,69.0 L38.7,68.4 L37.6,67.8 L36.6,67.1 L35.6,66.3 L34.6,65.5 L33.7,64.7 L32.9,63.7 L32.0,62.8 L31.3,61.7 L30.6,60.7 L29.9,59.6 L29.4,58.4 L28.9,57.2 L28.4,56.0 L28.0,54.8 L27.7,53.5 L27.5,52.2 L27.3,50.9 L27.3,49.6 L27.3,48.3 L27.3,47.0 L27.5,45.7 L27.7,44.4 L28.0,43.1 L28.4,41.8 L28.8,40.6 L29.3,39.3 L29.9,38.1 L30.6,37.0 L31.3,35.8 L32.1,34.7 L33.0,33.7 L33.9,32.7 L34.9,31.7 L35.9,30.8 L37.0,30.0 L38.2,29.2 L39.3,28.5 L40.6,27.9 L41.8,27.3 L43.1,26.8 L44.5,26.4 L45.8,26.1 L47.2,25.8 L48.6,25.6 L50.0,25.5 L51.4,25.5 L52.8,25.5 L54.2,25.7 L55.7,25.9 L57.1,26.2 L58.4,26.6 L59.8,27.0 L61.1,27.6 L62.4,28.2 L63.7,28.9 L64.9,29.7 L66.1,30.5 L67.3,31.4 L68.3,32.4 L69.4,33.5 L70.3,34.6 L71.3,35.7 L72.1,36.9 L72.9,38.2 L73.6,39.5 L74.2,40.9 L74.7,42.2 L75.2,43.7 L75.6,45.1 L75.9,46.6 L76.1,48.1 L76.3,49.6 L76.3,51.1 L76.3,52.6 L76.1,54.1 L75.9,55.6 L75.6,57.1 L75.2,58.6 L74.7,60.1 L74.2,61.5 L73.5,62.9 L72.8,64.3 L72.0,65.6 L71.1,66.9 L70.1,68.1 L69.1,69.3 L68.0,70.4 L66.8,71.5 L65.6,72.5 L64.3,73.4 L63.0,74.2 L61.6,75.0 L60.2,75.7 L58.7,76.3 L57.2,76.8 L55.6,77.2 L54.1,77.6 L52.5,77.8 L50.9,78.0 L49.3,78.1 L47.6,78.0 L46.0,77.9 L44.4,77.7 L42.8,77.4 L41.2,77.0 L39.7,76.5 L38.1,75.9 L36.6,75.3 L35.2,74.5 L33.7,73.7 L32.4,72.7 L31.0,71.7 L29.8,70.7 L28.6,69.5 L27.4,68.3 L26.4,67.0 L25.4,65.6 L24.4,64.2 L23.6,62.8 L22.9,61.2 L22.2,59.7 L21.6,58.1 L21.1,56.5 L20.8,54.8 L20.5,53.1 L20.3,51.4 L20.2,49.7 L20.2,48.0 L20.3,46.2 L20.5,44.5 L20.8,42.8 L21.2,41.1 L21.7,39.5 L22.3,37.8 L23.0,36.2 L23.7,34.7 L24.6,33.1 L25.6,31.7 L26.6,30.2 L27.7,28.9 L29.0,27.6 L30.2,26.4 L31.6,25.2 L33.0,24.1 L34.5,23.2 L36.0,22.2 L37.6,21.4 L39.3,20.7 L41.0,20.1 L42.7,19.5 L44.4,19.1 L46.2,18.8 L48.0,18.5 L49.8,18.4 L51.7,18.4 L53.5,18.5 L55.3,18.7 L57.1,19.0 L58.9,19.4 L60.7,19.9 L62.4,20.5 L64.1,21.2 L65.8,22.0 L67.4,22.9 L69.0,23.9 L70.5,25.0 L72.0,26.1 L73.3,27.4 L74.6,28.7 L75.9,30.1 L77.0,31.6 L78.1,33.2 L79.1,34.8 L80.0,36.5 L80.8,38.2 L81.5,40.0 L82.0,41.8 L82.5,43.6 L82.9,45.5 L83.2,47.4 L83.3,49.3 L83.4,51.2 L83.3,53.1 L83.1,55.1 L82.9,57.0 L82.5,58.9 L82.0,60.8 L81.4,62.6 L80.6,64.4 L79.8,66.2 L78.9,67.9 L77.9,69.6 L76.7,71.2 L75.5,72.7 L74.2,74.2 L72.8,75.6 L71.4,76.9 L69.8,78.2 L68.2,79.3 L66.5,80.4 L64.7,81.3 L62.9,82.2 L61.1,83.0 L59.2,83.6 L57.3,84.1 L55.3,84.6 L53.3,84.9 L51.3,85.1 L49.3,85.2 L47.2,85.1 L45.2,85.0 L43.2,84.7 L41.2,84.3 L39.2,83.8 L37.3,83.2 L35.3,82.5 L33.5,81.6 L31.6,80.7 L29.9,79.6 L28.2,78.5 L26.5,77.2 L24.9,75.9 L23.4,74.4 L22.0,72.9 L20.7,71.3 L19.5,69.6 L18.3,67.8 L17.3,66.0 L16.4,64.1 L15.6,62.2 L14.9,60.2 L14.3,58.2 L13.8,56.1 L13.4,54.0 L13.2,51.9 L13.1,49.8 L13.1,47.7 L13.2,45.5 L13.5,43.4 L13.9,41.3 L14.3,39.2 L15.0,37.2 L15.7,35.2 L16.6,33.2 L17.5,31.2 L18.6,29.4 L19.8,27.6 L21.1,25.8 L22.5,24.2 L24.0,22.6 L25.5,21.1 L27.2,19.6 L29.0,18.3 L30.8,17.1 L32.7,16.0 L34.6,15.0 L36.7,14.1 L38.7,13.4 L40.8,12.7 L43.0,12.2 L45.2,11.8 L47.4,11.5 L49.6,11.3 L51.8,11.3 L54.1,11.4 L56.3,11.6 L58.5,12.0 L60.7,12.5 L62.8,13.1 L65.0,13.9 L67.1,14.7 L69.1,15.7 L71.1,16.8 L73.0,18.0 L74.8,19.3 L76.6,20.8 L78.3,22.3 L79.9,23.9 L81.4,25.7 L82.8,27.5 L84.1,29.4 L85.3,31.3 L86.3,33.4 L87.3,35.5 L88.1,37.6 L88.9,39.8 L89.4,42.0 L89.9,44.3 L90.2,46.6 L90.4,48.9 L90.5,51.3 L90.4,53.6 L90.2,55.9 L89.8,58.3 L89.4,60.5 L88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/><circle class="emb-ring" cx="50" cy="50" r="46.5"/></symbol>
+    <symbol id="bleed" viewBox="0 0 100 100"><path class="b2" d="M55.0,50.0 L55.1,50.3 L55.1,50.6 L55.1,50.9 L55.1,51.2 L55.1,51.5 L55.1,51.8 L55.0,52.1 L54.9,52.5 L54.9,52.8 L54.7,53.1 L54.6,53.4 L54.5,53.7 L54.3,54.0 L54.1,54.3 L53.9,54.5 L53.7,54.8 L53.4,55.1 L53.1,55.3 L52.9,55.5 L52.6,55.8 L52.2,56.0 L51.9,56.1 L51.6,56.3 L51.2,56.4 L50.9,56.6 L50.5,56.7 L50.1,56.8 L49.7,56.8 L49.3,56.9 L48.9,56.9 L48.5,56.9 L48.1,56.8 L47.7,56.8 L47.3,56.7 L46.9,56.6 L46.5,56.4 L46.1,56.3 L45.7,56.1 L45.3,55.9 L44.9,55.6 L44.6,55.4 L44.2,55.1 L43.9,54.8 L43.5,54.5 L43.2,54.1 L43.0,53.8 L42.7,53.4 L42.5,53.0 L42.2,52.6 L42.0,52.1 L41.9,51.7 L41.7,51.2 L41.6,50.8 L41.5,50.3 L41.4,49.8 L41.4,49.3 L41.4,48.8 L41.4,48.3 L41.5,47.8 L41.5,47.2 L41.6,46.7 L41.8,46.2 L42.0,45.7 L42.2,45.3 L42.4,44.8 L42.7,44.3 L43.0,43.9 L43.3,43.4 L43.6,43.0 L44.0,42.6 L44.4,42.2 L44.8,41.8 L45.3,41.5 L45.7,41.2 L46.2,40.9 L46.7,40.6 L47.3,40.4 L47.8,40.2 L48.4,40.0 L48.9,39.9 L49.5,39.7 L50.1,39.7 L50.7,39.6 L51.3,39.6 L51.9,39.7 L52.5,39.7 L53.1,39.8 L53.7,40.0 L54.3,40.1 L54.9,40.3 L55.5,40.6 L56.1,40.9 L56.6,41.2 L57.2,41.5 L57.7,41.9 L58.2,42.3 L58.7,42.7 L59.1,43.2 L59.6,43.7 L60.0,44.2 L60.3,44.8 L60.7,45.4 L61.0,46.0 L61.3,46.6 L61.5,47.2 L61.7,47.9 L61.9,48.6 L62.0,49.2 L62.1,49.9 L62.1,50.6 L62.1,51.3 L62.1,52.0 L62.0,52.8 L61.9,53.5 L61.8,54.2 L61.6,54.9 L61.3,55.5 L61.0,56.2 L60.7,56.9 L60.4,57.5 L60.0,58.1 L59.5,58.8 L59.0,59.3 L58.5,59.9 L58.0,60.4 L57.4,60.9 L56.8,61.4 L56.2,61.8 L55.5,62.2 L54.8,62.6 L54.1,62.9 L53.4,63.2 L52.6,63.4 L51.9,63.6 L51.1,63.7 L50.3,63.8 L49.5,63.9 L48.7,63.9 L47.9,63.9 L47.1,63.8 L46.3,63.7 L45.5,63.5 L44.7,63.3 L43.9,63.0 L43.1,62.7 L42.4,62.3 L41.6,61.9 L40.9,61.5 L40.2,61.0 L39.6,60.4 L38.9,59.9 L38.3,59.2 L37.8,58.6 L37.2,57.9 L36.8,57.2 L36.3,56.4 L35.9,55.7 L35.5,54.9 L35.2,54.0 L34.9,53.2 L34.7,52.3 L34.5,51.5 L34.4,50.6 L34.3,49.7 L34.3,48.8 L34.4,47.9 L34.4,46.9 L34.6,46.0 L34.8,45.1 L35.0,44.2 L35.3,43.4 L35.7,42.5 L36.1,41.7 L36.5,40.8 L37.0,40.0 L37.6,39.3 L38.1,38.5 L38.8,37.8 L39.5,37.1 L40.2,36.5 L40.9,35.9 L41.7,35.3 L42.6,34.8 L43.4,34.4 L44.3,34.0 L45.2,33.6 L46.2,33.3 L47.1,33.0 L48.1,32.8 L49.1,32.7 L50.1,32.6 L51.1,32.6 L52.1,32.6 L53.1,32.7 L54.1,32.8 L55.1,33.0 L56.1,33.3 L57.1,33.6 L58.1,34.0 L59.0,34.4 L59.9,34.9 L60.8,35.4 L61.7,36.0 L62.5,36.7 L63.3,37.4 L64.0,38.1 L64.8,38.9 L65.4,39.8 L66.0,40.6 L66.6,41.5 L67.1,42.5 L67.6,43.5 L68.0,44.5 L68.4,45.5 L68.7,46.5 L68.9,47.6 L69.1,48.7 L69.2,49.8 L69.2,50.9 L69.2,52.0 L69.1,53.1 L69.0,54.2 L68.7,55.3 L68.5,56.4 L68.1,57.5 L67.7,58.6 L67.3,59.6 L66.7,60.6 L66.1,61.6 L65.5,62.6 L64.8,63.5 L64.0,64.3 L63.2,65.2 L62.4,66.0 L61.5,66.7 L60.5,67.4 L59.5,68.0 L58.5,68.6 L57.5,69.1 L56.4,69.6 L55.2,70.0 L54.1,70.3 L52.9,70.6 L51.7,70.8 L50.5,70.9 L49.3,71.0 L48.1,71.0 L46.9,70.9 L45.7,70.7 L44.5,70.5 L43.3,70.2 L42.1,69.9 L41.0,69.5 L39.8,69.0 L38.7,68.4 L37.6,67.8 L36.6,67.1 L35.6,66.3 L34.6,65.5 L33.7,64.7 L32.9,63.7 L32.0,62.8 L31.3,61.7 L30.6,60.7 L29.9,59.6 L29.4,58.4 L28.9,57.2 L28.4,56.0 L28.0,54.8 L27.7,53.5 L27.5,52.2 L27.3,50.9 L27.3,49.6 L27.3,48.3 L27.3,47.0 L27.5,45.7 L27.7,44.4 L28.0,43.1 L28.4,41.8 L28.8,40.6 L29.3,39.3 L29.9,38.1 L30.6,37.0 L31.3,35.8 L32.1,34.7 L33.0,33.7 L33.9,32.7 L34.9,31.7 L35.9,30.8 L37.0,30.0 L38.2,29.2 L39.3,28.5 L40.6,27.9 L41.8,27.3 L43.1,26.8 L44.5,26.4 L45.8,26.1 L47.2,25.8 L48.6,25.6 L50.0,25.5 L51.4,25.5 L52.8,25.5 L54.2,25.7 L55.7,25.9 L57.1,26.2 L58.4,26.6 L59.8,27.0 L61.1,27.6 L62.4,28.2 L63.7,28.9 L64.9,29.7 L66.1,30.5 L67.3,31.4 L68.3,32.4 L69.4,33.5 L70.3,34.6 L71.3,35.7 L72.1,36.9 L72.9,38.2 L73.6,39.5 L74.2,40.9 L74.7,42.2 L75.2,43.7 L75.6,45.1 L75.9,46.6 L76.1,48.1 L76.3,49.6 L76.3,51.1 L76.3,52.6 L76.1,54.1 L75.9,55.6 L75.6,57.1 L75.2,58.6 L74.7,60.1 L74.2,61.5 L73.5,62.9 L72.8,64.3 L72.0,65.6 L71.1,66.9 L70.1,68.1 L69.1,69.3 L68.0,70.4 L66.8,71.5 L65.6,72.5 L64.3,73.4 L63.0,74.2 L61.6,75.0 L60.2,75.7 L58.7,76.3 L57.2,76.8 L55.6,77.2 L54.1,77.6 L52.5,77.8 L50.9,78.0 L49.3,78.1 L47.6,78.0 L46.0,77.9 L44.4,77.7 L42.8,77.4 L41.2,77.0 L39.7,76.5 L38.1,75.9 L36.6,75.3 L35.2,74.5 L33.7,73.7 L32.4,72.7 L31.0,71.7 L29.8,70.7 L28.6,69.5 L27.4,68.3 L26.4,67.0 L25.4,65.6 L24.4,64.2 L23.6,62.8 L22.9,61.2 L22.2,59.7 L21.6,58.1 L21.1,56.5 L20.8,54.8 L20.5,53.1 L20.3,51.4 L20.2,49.7 L20.2,48.0 L20.3,46.2 L20.5,44.5 L20.8,42.8 L21.2,41.1 L21.7,39.5 L22.3,37.8 L23.0,36.2 L23.7,34.7 L24.6,33.1 L25.6,31.7 L26.6,30.2 L27.7,28.9 L29.0,27.6 L30.2,26.4 L31.6,25.2 L33.0,24.1 L34.5,23.2 L36.0,22.2 L37.6,21.4 L39.3,20.7 L41.0,20.1 L42.7,19.5 L44.4,19.1 L46.2,18.8 L48.0,18.5 L49.8,18.4 L51.7,18.4 L53.5,18.5 L55.3,18.7 L57.1,19.0 L58.9,19.4 L60.7,19.9 L62.4,20.5 L64.1,21.2 L65.8,22.0 L67.4,22.9 L69.0,23.9 L70.5,25.0 L72.0,26.1 L73.3,27.4 L74.6,28.7 L75.9,30.1 L77.0,31.6 L78.1,33.2 L79.1,34.8 L80.0,36.5 L80.8,38.2 L81.5,40.0 L82.0,41.8 L82.5,43.6 L82.9,45.5 L83.2,47.4 L83.3,49.3 L83.4,51.2 L83.3,53.1 L83.1,55.1 L82.9,57.0 L82.5,58.9 L82.0,60.8 L81.4,62.6 L80.6,64.4 L79.8,66.2 L78.9,67.9 L77.9,69.6 L76.7,71.2 L75.5,72.7 L74.2,74.2 L72.8,75.6 L71.4,76.9 L69.8,78.2 L68.2,79.3 L66.5,80.4 L64.7,81.3 L62.9,82.2 L61.1,83.0 L59.2,83.6 L57.3,84.1 L55.3,84.6 L53.3,84.9 L51.3,85.1 L49.3,85.2 L47.2,85.1 L45.2,85.0 L43.2,84.7 L41.2,84.3 L39.2,83.8 L37.3,83.2 L35.3,82.5 L33.5,81.6 L31.6,80.7 L29.9,79.6 L28.2,78.5 L26.5,77.2 L24.9,75.9 L23.4,74.4 L22.0,72.9 L20.7,71.3 L19.5,69.6 L18.3,67.8 L17.3,66.0 L16.4,64.1 L15.6,62.2 L14.9,60.2 L14.3,58.2 L13.8,56.1 L13.4,54.0 L13.2,51.9 L13.1,49.8 L13.1,47.7 L13.2,45.5 L13.5,43.4 L13.9,41.3 L14.3,39.2 L15.0,37.2 L15.7,35.2 L16.6,33.2 L17.5,31.2 L18.6,29.4 L19.8,27.6 L21.1,25.8 L22.5,24.2 L24.0,22.6 L25.5,21.1 L27.2,19.6 L29.0,18.3 L30.8,17.1 L32.7,16.0 L34.6,15.0 L36.7,14.1 L38.7,13.4 L40.8,12.7 L43.0,12.2 L45.2,11.8 L47.4,11.5 L49.6,11.3 L51.8,11.3 L54.1,11.4 L56.3,11.6 L58.5,12.0 L60.7,12.5 L62.8,13.1 L65.0,13.9 L67.1,14.7 L69.1,15.7 L71.1,16.8 L73.0,18.0 L74.8,19.3 L76.6,20.8 L78.3,22.3 L79.9,23.9 L81.4,25.7 L82.8,27.5 L84.1,29.4 L85.3,31.3 L86.3,33.4 L87.3,35.5 L88.1,37.6 L88.9,39.8 L89.4,42.0 L89.9,44.3 L90.2,46.6 L90.4,48.9 L90.5,51.3 L90.4,53.6 L90.2,55.9 L89.8,58.3 L89.4,60.5 L88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/><path class="b1" d="M55.0,50.0 L55.1,50.3 L55.1,50.6 L55.1,50.9 L55.1,51.2 L55.1,51.5 L55.1,51.8 L55.0,52.1 L54.9,52.5 L54.9,52.8 L54.7,53.1 L54.6,53.4 L54.5,53.7 L54.3,54.0 L54.1,54.3 L53.9,54.5 L53.7,54.8 L53.4,55.1 L53.1,55.3 L52.9,55.5 L52.6,55.8 L52.2,56.0 L51.9,56.1 L51.6,56.3 L51.2,56.4 L50.9,56.6 L50.5,56.7 L50.1,56.8 L49.7,56.8 L49.3,56.9 L48.9,56.9 L48.5,56.9 L48.1,56.8 L47.7,56.8 L47.3,56.7 L46.9,56.6 L46.5,56.4 L46.1,56.3 L45.7,56.1 L45.3,55.9 L44.9,55.6 L44.6,55.4 L44.2,55.1 L43.9,54.8 L43.5,54.5 L43.2,54.1 L43.0,53.8 L42.7,53.4 L42.5,53.0 L42.2,52.6 L42.0,52.1 L41.9,51.7 L41.7,51.2 L41.6,50.8 L41.5,50.3 L41.4,49.8 L41.4,49.3 L41.4,48.8 L41.4,48.3 L41.5,47.8 L41.5,47.2 L41.6,46.7 L41.8,46.2 L42.0,45.7 L42.2,45.3 L42.4,44.8 L42.7,44.3 L43.0,43.9 L43.3,43.4 L43.6,43.0 L44.0,42.6 L44.4,42.2 L44.8,41.8 L45.3,41.5 L45.7,41.2 L46.2,40.9 L46.7,40.6 L47.3,40.4 L47.8,40.2 L48.4,40.0 L48.9,39.9 L49.5,39.7 L50.1,39.7 L50.7,39.6 L51.3,39.6 L51.9,39.7 L52.5,39.7 L53.1,39.8 L53.7,40.0 L54.3,40.1 L54.9,40.3 L55.5,40.6 L56.1,40.9 L56.6,41.2 L57.2,41.5 L57.7,41.9 L58.2,42.3 L58.7,42.7 L59.1,43.2 L59.6,43.7 L60.0,44.2 L60.3,44.8 L60.7,45.4 L61.0,46.0 L61.3,46.6 L61.5,47.2 L61.7,47.9 L61.9,48.6 L62.0,49.2 L62.1,49.9 L62.1,50.6 L62.1,51.3 L62.1,52.0 L62.0,52.8 L61.9,53.5 L61.8,54.2 L61.6,54.9 L61.3,55.5 L61.0,56.2 L60.7,56.9 L60.4,57.5 L60.0,58.1 L59.5,58.8 L59.0,59.3 L58.5,59.9 L58.0,60.4 L57.4,60.9 L56.8,61.4 L56.2,61.8 L55.5,62.2 L54.8,62.6 L54.1,62.9 L53.4,63.2 L52.6,63.4 L51.9,63.6 L51.1,63.7 L50.3,63.8 L49.5,63.9 L48.7,63.9 L47.9,63.9 L47.1,63.8 L46.3,63.7 L45.5,63.5 L44.7,63.3 L43.9,63.0 L43.1,62.7 L42.4,62.3 L41.6,61.9 L40.9,61.5 L40.2,61.0 L39.6,60.4 L38.9,59.9 L38.3,59.2 L37.8,58.6 L37.2,57.9 L36.8,57.2 L36.3,56.4 L35.9,55.7 L35.5,54.9 L35.2,54.0 L34.9,53.2 L34.7,52.3 L34.5,51.5 L34.4,50.6 L34.3,49.7 L34.3,48.8 L34.4,47.9 L34.4,46.9 L34.6,46.0 L34.8,45.1 L35.0,44.2 L35.3,43.4 L35.7,42.5 L36.1,41.7 L36.5,40.8 L37.0,40.0 L37.6,39.3 L38.1,38.5 L38.8,37.8 L39.5,37.1 L40.2,36.5 L40.9,35.9 L41.7,35.3 L42.6,34.8 L43.4,34.4 L44.3,34.0 L45.2,33.6 L46.2,33.3 L47.1,33.0 L48.1,32.8 L49.1,32.7 L50.1,32.6 L51.1,32.6 L52.1,32.6 L53.1,32.7 L54.1,32.8 L55.1,33.0 L56.1,33.3 L57.1,33.6 L58.1,34.0 L59.0,34.4 L59.9,34.9 L60.8,35.4 L61.7,36.0 L62.5,36.7 L63.3,37.4 L64.0,38.1 L64.8,38.9 L65.4,39.8 L66.0,40.6 L66.6,41.5 L67.1,42.5 L67.6,43.5 L68.0,44.5 L68.4,45.5 L68.7,46.5 L68.9,47.6 L69.1,48.7 L69.2,49.8 L69.2,50.9 L69.2,52.0 L69.1,53.1 L69.0,54.2 L68.7,55.3 L68.5,56.4 L68.1,57.5 L67.7,58.6 L67.3,59.6 L66.7,60.6 L66.1,61.6 L65.5,62.6 L64.8,63.5 L64.0,64.3 L63.2,65.2 L62.4,66.0 L61.5,66.7 L60.5,67.4 L59.5,68.0 L58.5,68.6 L57.5,69.1 L56.4,69.6 L55.2,70.0 L54.1,70.3 L52.9,70.6 L51.7,70.8 L50.5,70.9 L49.3,71.0 L48.1,71.0 L46.9,70.9 L45.7,70.7 L44.5,70.5 L43.3,70.2 L42.1,69.9 L41.0,69.5 L39.8,69.0 L38.7,68.4 L37.6,67.8 L36.6,67.1 L35.6,66.3 L34.6,65.5 L33.7,64.7 L32.9,63.7 L32.0,62.8 L31.3,61.7 L30.6,60.7 L29.9,59.6 L29.4,58.4 L28.9,57.2 L28.4,56.0 L28.0,54.8 L27.7,53.5 L27.5,52.2 L27.3,50.9 L27.3,49.6 L27.3,48.3 L27.3,47.0 L27.5,45.7 L27.7,44.4 L28.0,43.1 L28.4,41.8 L28.8,40.6 L29.3,39.3 L29.9,38.1 L30.6,37.0 L31.3,35.8 L32.1,34.7 L33.0,33.7 L33.9,32.7 L34.9,31.7 L35.9,30.8 L37.0,30.0 L38.2,29.2 L39.3,28.5 L40.6,27.9 L41.8,27.3 L43.1,26.8 L44.5,26.4 L45.8,26.1 L47.2,25.8 L48.6,25.6 L50.0,25.5 L51.4,25.5 L52.8,25.5 L54.2,25.7 L55.7,25.9 L57.1,26.2 L58.4,26.6 L59.8,27.0 L61.1,27.6 L62.4,28.2 L63.7,28.9 L64.9,29.7 L66.1,30.5 L67.3,31.4 L68.3,32.4 L69.4,33.5 L70.3,34.6 L71.3,35.7 L72.1,36.9 L72.9,38.2 L73.6,39.5 L74.2,40.9 L74.7,42.2 L75.2,43.7 L75.6,45.1 L75.9,46.6 L76.1,48.1 L76.3,49.6 L76.3,51.1 L76.3,52.6 L76.1,54.1 L75.9,55.6 L75.6,57.1 L75.2,58.6 L74.7,60.1 L74.2,61.5 L73.5,62.9 L72.8,64.3 L72.0,65.6 L71.1,66.9 L70.1,68.1 L69.1,69.3 L68.0,70.4 L66.8,71.5 L65.6,72.5 L64.3,73.4 L63.0,74.2 L61.6,75.0 L60.2,75.7 L58.7,76.3 L57.2,76.8 L55.6,77.2 L54.1,77.6 L52.5,77.8 L50.9,78.0 L49.3,78.1 L47.6,78.0 L46.0,77.9 L44.4,77.7 L42.8,77.4 L41.2,77.0 L39.7,76.5 L38.1,75.9 L36.6,75.3 L35.2,74.5 L33.7,73.7 L32.4,72.7 L31.0,71.7 L29.8,70.7 L28.6,69.5 L27.4,68.3 L26.4,67.0 L25.4,65.6 L24.4,64.2 L23.6,62.8 L22.9,61.2 L22.2,59.7 L21.6,58.1 L21.1,56.5 L20.8,54.8 L20.5,53.1 L20.3,51.4 L20.2,49.7 L20.2,48.0 L20.3,46.2 L20.5,44.5 L20.8,42.8 L21.2,41.1 L21.7,39.5 L22.3,37.8 L23.0,36.2 L23.7,34.7 L24.6,33.1 L25.6,31.7 L26.6,30.2 L27.7,28.9 L29.0,27.6 L30.2,26.4 L31.6,25.2 L33.0,24.1 L34.5,23.2 L36.0,22.2 L37.6,21.4 L39.3,20.7 L41.0,20.1 L42.7,19.5 L44.4,19.1 L46.2,18.8 L48.0,18.5 L49.8,18.4 L51.7,18.4 L53.5,18.5 L55.3,18.7 L57.1,19.0 L58.9,19.4 L60.7,19.9 L62.4,20.5 L64.1,21.2 L65.8,22.0 L67.4,22.9 L69.0,23.9 L70.5,25.0 L72.0,26.1 L73.3,27.4 L74.6,28.7 L75.9,30.1 L77.0,31.6 L78.1,33.2 L79.1,34.8 L80.0,36.5 L80.8,38.2 L81.5,40.0 L82.0,41.8 L82.5,43.6 L82.9,45.5 L83.2,47.4 L83.3,49.3 L83.4,51.2 L83.3,53.1 L83.1,55.1 L82.9,57.0 L82.5,58.9 L82.0,60.8 L81.4,62.6 L80.6,64.4 L79.8,66.2 L78.9,67.9 L77.9,69.6 L76.7,71.2 L75.5,72.7 L74.2,74.2 L72.8,75.6 L71.4,76.9 L69.8,78.2 L68.2,79.3 L66.5,80.4 L64.7,81.3 L62.9,82.2 L61.1,83.0 L59.2,83.6 L57.3,84.1 L55.3,84.6 L53.3,84.9 L51.3,85.1 L49.3,85.2 L47.2,85.1 L45.2,85.0 L43.2,84.7 L41.2,84.3 L39.2,83.8 L37.3,83.2 L35.3,82.5 L33.5,81.6 L31.6,80.7 L29.9,79.6 L28.2,78.5 L26.5,77.2 L24.9,75.9 L23.4,74.4 L22.0,72.9 L20.7,71.3 L19.5,69.6 L18.3,67.8 L17.3,66.0 L16.4,64.1 L15.6,62.2 L14.9,60.2 L14.3,58.2 L13.8,56.1 L13.4,54.0 L13.2,51.9 L13.1,49.8 L13.1,47.7 L13.2,45.5 L13.5,43.4 L13.9,41.3 L14.3,39.2 L15.0,37.2 L15.7,35.2 L16.6,33.2 L17.5,31.2 L18.6,29.4 L19.8,27.6 L21.1,25.8 L22.5,24.2 L24.0,22.6 L25.5,21.1 L27.2,19.6 L29.0,18.3 L30.8,17.1 L32.7,16.0 L34.6,15.0 L36.7,14.1 L38.7,13.4 L40.8,12.7 L43.0,12.2 L45.2,11.8 L47.4,11.5 L49.6,11.3 L51.8,11.3 L54.1,11.4 L56.3,11.6 L58.5,12.0 L60.7,12.5 L62.8,13.1 L65.0,13.9 L67.1,14.7 L69.1,15.7 L71.1,16.8 L73.0,18.0 L74.8,19.3 L76.6,20.8 L78.3,22.3 L79.9,23.9 L81.4,25.7 L82.8,27.5 L84.1,29.4 L85.3,31.3 L86.3,33.4 L87.3,35.5 L88.1,37.6 L88.9,39.8 L89.4,42.0 L89.9,44.3 L90.2,46.6 L90.4,48.9 L90.5,51.3 L90.4,53.6 L90.2,55.9 L89.8,58.3 L89.4,60.5 L88.8,62.8 L88.0,65.0 L87.1,67.2 L86.1,69.4 L85.0,71.5 L83.8,73.5 L82.4,75.4 L81.0,77.3 L79.4,79.1 L77.7,80.8 L75.9,82.4 L74.1,83.9 L72.1,85.2 L70.1,86.5 L68.0,87.7 L65.8,88.7 L63.6,89.6 L61.3,90.4 L58.9,91.0 L56.6,91.5 L54.2,91.9 L51.8,92.1 L49.3,92.2 L46.9,92.2 L44.5,92.0 L42.0,91.7 L39.6,91.2 L37.3,90.6 L34.9,89.9 L32.6,89.0 L30.4,88.0 L28.2,86.9 L26.1,85.6 L24.0,84.2 L22.1,82.7 L20.2,81.1 L18.4,79.4 L16.7,77.5 L15.1,75.6 L13.6,73.6 L12.3,71.5 L11.1,69.3 L9.9,67.1 L9.0,64.8 L8.1,62.4 L7.4,60.0 L6.8,57.5 L6.4,55.0 L6.1,52.5 L6.0,50.0"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2.5h12v19l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z M9 7h6 M9 10.5h6 M9 14h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.5h4l1.6-2.5h6.8L17 7.5h4v12H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="doc-head">
+  <p style="margin:0 0 8px"><a href="index.html" style="color:var(--blue)">→ לכל המסכים</a></p>
+  <h1>קופת הקהילה — טופסי חברים והגדרות רכזת</h1>
+  <p>שלושה מסכים: בקשת החזר או הפקדה, תשלום דמי קהילה, והגדרת הטפסים אצל הרכזת. אפשר ללחוץ על הכול.</p>
+</header>
+
+<!-- ===================== 1. REFUND / DEPOSIT ===================== -->
+<section class="board" id="refund-board" aria-labelledby="b1">
+  <h2 class="board-label" id="b1"><span class="n num">1</span>חבר/ה — בקשת החזר או הפקדה לקופה</h2>
+  <div class="frames">
+
+    <figure class="frame">
+      <figcaption class="frame-cap">הטופס, אחרי סריקת הקבלה</figcaption>
+      <div class="phone" id="refund">
+        <div class="appbar">
+          <div class="who">קופת הקהילה<small>בקשת החזר או הפקדה</small></div>
+          <svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg>
+        </div>
+
+        <form class="view" id="refund-form" novalidate>
+          <div class="screen">
+            <div class="headclip">
+            <h1 class="title" id="r-title">קנית משהו לקהילה?</h1>
+            <p class="lede" id="r-lede">צלמ/י את הקבלה, והרכזת תחזיר לך את הכסף.</p>
+            </div>
+
+            <div class="seg" role="radiogroup" aria-label="סוג הבקשה">
+              <button type="button" role="radio" aria-checked="true" data-mode="refund">הוצאתי ומבקש/ת החזר</button>
+              <button type="button" role="radio" aria-checked="false" data-mode="deposit">הפקדתי לקופה</button>
+            </div>
+
+            <div class="receipt-box" id="r-receipt">
+              <svg viewBox="0 0 78 112" width="78" height="112" role="img" aria-label="תמונת הקבלה שנסרקה">
+                <path d="M4 2h70v104l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-5 3-5-3-5 3-5-3-5 3-5-3z" fill="#fff" stroke="#1E2A55" stroke-width="1.5"/>
+                <rect x="20" y="8" width="38" height="5" fill="#1E2A55" opacity=".8"/>
+                <rect x="26" y="16" width="26" height="3" fill="#1E2A55" opacity=".45"/>
+                <g fill="#1E2A55" opacity=".55"><rect x="40" y="28" width="28" height="3"/><rect x="10" y="28" width="12" height="3"/><rect x="36" y="36" width="32" height="3"/><rect x="10" y="36" width="12" height="3"/><rect x="44" y="44" width="24" height="3"/><rect x="10" y="44" width="12" height="3"/><rect x="38" y="52" width="30" height="3"/><rect x="10" y="52" width="12" height="3"/></g>
+                <path d="M8 62h62" stroke="#1E2A55" stroke-dasharray="2 2"/>
+                <rect x="42" y="68" width="26" height="6" fill="#1E2A55"/><rect x="8" y="68" width="20" height="6" fill="#1E2A55"/>
+                <rect x="6" y="66" width="24" height="10" fill="none" stroke="#B42F26" stroke-width="1.6"/>
+                <rect x="14" y="88" width="50" height="8" fill="#1E2A55" opacity=".35"/>
+              </svg>
+              <div>
+                <b>הקבלה נסרקה</b>
+                <p>סכום, תאריך ותיאור מולאו מהקבלה (מסומנים בוורוד). כדאי להציץ שהכול נכון.</p>
+                <button type="button" class="linkbtn">צילום מחדש</button>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend class="glabel">על מה ההוצאה?</legend>
+              <div class="chips" id="r-cats"></div>
+            </fieldset>
+            <label class="f" id="f-other" hidden>
+              <span class="cap">מה בדיוק? (כמה מילים)</span>
+              <input name="other" id="r-other" maxlength="60" autocomplete="off" placeholder="למשל: מתנה לגננת">
+            </label>
+            <p class="err-msg" id="e-other" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"/></svg>כתבו במילה או שתיים על מה ההוצאה</p>
+
+            <label class="f auto" id="f-amount">
+              <span class="cap">סכום בשקלים<span class="from-receipt"><svg width="16" height="16" aria-hidden="true"><use href="#i-receipt"/></svg>מהקבלה</span></span>
+              <input class="num" inputmode="decimal" value="87.40" name="amount" autocomplete="off">
+            </label>
+            <label class="f auto" id="f-desc">
+              <span class="cap">תיאור קצר<span class="from-receipt"><svg width="16" height="16" aria-hidden="true"><use href="#i-receipt"/></svg>מהקבלה</span></span>
+              <input value="חד-פעמיות ושתייה לקידוש" name="desc">
+            </label>
+            <label class="f auto">
+              <span class="cap">תאריך הקנייה (יום/חודש/שנה)<span class="from-receipt"><svg width="16" height="16" aria-hidden="true"><use href="#i-receipt"/></svg>מהקבלה</span></span>
+              <input class="num" inputmode="numeric" value="28/11/2026" name="date" dir="ltr" style="text-align:right;font-size:21px">
+            </label>
+            <div class="row2">
+              <label class="f">
+                <span class="cap">שם<span class="saved-tag">נשמר</span></span>
+                <input value="מיכל אברהמי" name="name" autocomplete="name">
+              </label>
+              <label class="f" id="f-phone">
+                <span class="cap">טלפון להחזר</span>
+                <input type="tel" inputmode="tel" value="052-731-8846" name="phone" autocomplete="tel" dir="ltr" style="text-align:right">
+              </label>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="r-send"><span id="r-send-label">שליחה לרכזת</span> · <span class="num" id="r-send-sum">⁦87.40 ₪⁩</span></button>
+            <p class="fine" id="r-fine">רק הרכזת רואה את הבקשה.</p>
+          </div>
+        </form>
+
+        <div class="view" id="refund-done-live" hidden></div>
+      </div>
+    </figure>
+
+    <figure class="frame">
+      <figcaption class="frame-cap">אחרי השליחה — הבקשה הגיעה לרכזת</figcaption>
+      <div class="phone" id="refund-done"></div>
+    </figure>
+
+    <figure class="frame">
+      <figcaption class="frame-cap">מצבי ביניים: לפני צילום, בזמן העלאה, ובעיות</figcaption>
+      <div class="phone">
+        <div class="appbar">
+          <div class="who">קופת הקהילה<small>בקשת החזר או הפקדה</small></div>
+          <svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg>
+        </div>
+        <div class="state">
+          <h3>פעם ראשונה / לפני צילום</h3>
+          <div class="capture">
+            <button type="button" class="btn-capture"><svg aria-hidden="true"><use href="#i-camera"/></svg>צילום הקבלה</button>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">
+              <button type="button" class="linkbtn">בחירה מהגלריה או קובץ PDF</button>
+              <button type="button" class="linkbtn">אין לי קבלה</button>
+            </div>
+            <p class="fine" style="text-align:start;margin:0">מצלמים, ואנחנו ממלאים סכום, תאריך ותיאור. אפשר לתקן כל שדה.</p>
+          </div>
+        </div>
+        <div class="state">
+          <h3>בזמן העלאה (אין ספינר — כתוב מה קורה)</h3>
+          <div class="wait" role="status">
+            <b>מעלה את הקבלה… הקליטה פה איטית.</b>
+            <ol aria-label="שלבים">
+              <li class="done">צולמה</li>
+              <li class="now">עולה עכשיו</li>
+              <li>קוראים סכום</li>
+            </ol>
+            <p class="fine" style="text-align:start">אפשר כבר לבחור קטגוריה ולמלא שם. לא צריך לחכות.</p>
+          </div>
+        </div>
+        <div class="state">
+          <h3>שדה חסר</h3>
+          <label class="f err">
+            <span class="cap">סכום בשקלים</span>
+            <input class="num" inputmode="decimal" value="" aria-invalid="true" aria-describedby="e1">
+          </label>
+          <p class="err-msg" id="e1"><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"/></svg>חסר סכום. כתבו כמה שילמתם, למשל 87.40</p>
+        </div>
+        <div class="state">
+          <h3>אין קליטה</h3>
+          <div class="alert" role="alert">
+            <b><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"/></svg>הבקשה עוד לא נשלחה</b>
+            <p>אין חיבור לאינטרנט. הכול שמור בטלפון, ונשלח לבד כשהקליטה תחזור. לא צריך למלא שוב.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== 2. DUES ===================== -->
+<section class="board" id="dues-board" aria-labelledby="b2">
+  <h2 class="board-label" id="b2"><span class="n num">2</span>חבר/ה — תשלום דמי קהילה</h2>
+  <div class="frames">
+    <figure class="frame">
+      <figcaption class="frame-cap">נפתח מהקישור בקבוצת הוואטסאפ</figcaption>
+      <div class="phone" id="dues">
+        <div class="appbar">
+          <div class="who">קופת הקהילה<small>דמי קהילה</small></div>
+          <svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg>
+        </div>
+        <form class="view" id="dues-form" novalidate>
+          <div class="screen">
+            <div class="headclip">
+            <div class="notice">
+              <div class="tag">הודעה מהרכזת</div>
+              <p>דמי הקהילה לתשפ״ז. אפשר לשלם עד 3 תשלומים. תודה לכל משפחה.</p>
+            </div>
+            <h1 class="title" id="d-title">דמי קהילה תשפ״ז</h1>
+            </div>
+
+            <fieldset>
+              <legend class="glabel">גודל המשפחה</legend>
+              <div class="tiers" id="d-tiers"></div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="glabel">איך לשלם?</legend>
+              <div class="seg" role="radiogroup" aria-label="מספר תשלומים" id="d-inst"></div>
+            </fieldset>
+            <div class="ticket" id="d-ticket" role="list" aria-label="פירוט התשלומים"></div>
+            <p class="ticket-note">כל תשלום מנוקב כאן כשהרכזת מאשרת אותו.</p>
+
+            <fieldset>
+              <legend class="glabel">אמצעי תשלום</legend>
+              <div id="d-methods"></div>
+            </fieldset>
+
+            <label class="f" style="margin-top:12px">
+              <span class="cap">שם המשפחה<span class="saved-tag">זכור מהפעם הקודמת</span></span>
+              <input value="אברהמי" name="family" autocomplete="family-name">
+            </label>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit" id="d-paid">שילמתי <span class="num" id="d-paid-sum"></span> · לעדכן את הרכזת</button>
+            <p class="fine" id="d-fine">רק הרכזת רואה מי שילם.</p>
+          </div>
+        </form>
+        <div class="view" id="dues-done-live" hidden></div>
+      </div>
+    </figure>
+
+    <figure class="frame">
+      <figcaption class="frame-cap">אחרי "שילמתי" — תודה</figcaption>
+      <div class="phone" id="dues-done"></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ===================== 3. SETTINGS ===================== -->
+<section class="board" id="settings-board" aria-labelledby="b3">
+  <h2 class="board-label" id="b3"><span class="n num">3</span>רכזת — הגדרת הטפסים לחברים</h2>
+  <div class="settings-wrap">
+    <div class="sheet" id="settings">
+      <div class="sheet-head">
+        <svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg>
+        <div>
+          <h2>הגדרת הטפסים לחברים</h2>
+          <p>מה שתשני כאן, החברים יראו בטופס מיד אחרי השמירה.</p>
+        </div>
+      </div>
+
+      <div class="sec" id="s-dues">
+        <h3><span class="n num">1</span>דמי קהילה</h3>
+        <p class="hint">מחיר אחד לכולם, או מחיר לפי גודל המשפחה.</p>
+        <label class="f"><span class="cap">שם הקהילה (מופיע בראש כל טופס)</span><input value="" placeholder="למשל: קהילת בית הכנסת ברחוב הגפן" id="s-comm"></label>
+        <label class="f"><span class="cap">כותרת טופס דמי הקהילה</span><input value="דמי קהילה תשפ״ז" id="s-title"></label>
+        <div class="seg" role="radiogroup" aria-label="סוג המחיר" id="s-pricemode">
+          <button type="button" role="radio" aria-checked="false" data-pm="single">מחיר אחד</button>
+          <button type="button" role="radio" aria-checked="true" data-pm="tiers">לפי גודל משפחה</button>
+        </div>
+        <div id="s-single" hidden>
+          <label class="f"><span class="cap">מחיר לשנה, בשקלים</span><input class="num" inputmode="numeric" value="720" id="s-single-price"></label>
+        </div>
+        <div id="s-tiers-wrap">
+          <div id="s-tiers"></div>
+          <button type="button" class="addbtn" id="s-add-tier">+ הוספת מדרגה</button>
+        </div>
+        <div class="inline-field">
+          <span id="inst-l">עד כמה תשלומים?</span>
+          <div class="stepper" aria-labelledby="inst-l">
+            <button type="button" id="s-inst-minus" aria-label="פחות תשלומים">−</button>
+            <output class="num" id="s-inst" aria-live="polite">3</output>
+            <button type="button" id="s-inst-plus" aria-label="יותר תשלומים">+</button>
+          </div>
+        </div>
+        <div class="member-sees mobile-only" id="s-sees"></div>
+      </div>
+
+      <div class="sec" id="s-methods">
+        <h3><span class="n num">2</span>אמצעי תשלום</h3>
+        <p class="hint">החברים רואים רק את מה שמופעל.</p>
+        <div class="switch-row">
+          <div class="lab" id="m1">פייבוקס<small>נפתח בקישור חיצוני</small></div>
+          <span class="switch-state" aria-hidden="true">פעיל</span>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="m1" data-m="paybox"></button>
+        </div>
+        <div class="sub-fields" data-for="paybox">
+          <label class="f"><span class="cap">קישור לקבוצת הפייבוקס</span><input dir="ltr" style="text-align:right" value="https://www.payboxapp.com/"></label>
+        </div>
+        <div class="switch-row">
+          <div class="lab" id="m2">העברה בנקאית<small>החברים יכולים להעתיק כל פרט</small></div>
+          <span class="switch-state" aria-hidden="true">פעיל</span>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="m2" data-m="bank"></button>
+        </div>
+        <div class="sub-fields" data-for="bank">
+          <div class="row2">
+            <label class="f"><span class="cap">בנק</span><input value="" placeholder="שם הבנק"></label>
+            <label class="f"><span class="cap">סניף</span><input class="num" inputmode="numeric" value="" placeholder="000"></label>
+          </div>
+          <div class="row2">
+            <label class="f"><span class="cap">מספר חשבון</span><input class="num" inputmode="numeric" value="" placeholder="000000"></label>
+            <label class="f"><span class="cap">על שם</span><input value="עמותת הקהילה"></label>
+          </div>
+        </div>
+        <div class="switch-row">
+          <div class="lab" id="m3">מזומן לרכזת<small>החבר מסמן, ואת מאשרת כשקיבלת</small></div>
+          <span class="switch-state" aria-hidden="true">פעיל</span>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="m3" data-m="cash"></button>
+        </div>
+        <div class="sub-fields" data-for="cash">
+          <label class="f"><span class="cap">הוראות למזומן</span><input value="במעטפה עם שם המשפחה, לתיבה של הרכזת בבית הכנסת"></label>
+        </div>
+      </div>
+
+      <div class="sec" id="s-fields">
+        <h3><span class="n num">3</span>טופס ההחזר — שדות</h3>
+        <p class="hint">סכום ושם תמיד חובה. את השאר את קובעת.</p>
+        <div id="s-rules"></div>
+      </div>
+
+      <div class="sec" id="s-cats">
+        <h3><span class="n num">4</span>קטגוריות</h3>
+        <p class="hint">הסדר כאן הוא הסדר שהחברים רואים. קטגוריה בארכיון נעלמת מהטופס, אבל נשארת בדוחות.</p>
+        <ol class="cats" id="s-catlist"></ol>
+        <details class="archive" id="s-arch"><summary></summary><div id="s-archlist"></div></details>
+        <div class="add-cat">
+          <label class="sr" for="s-newcat">שם קטגוריה חדשה</label>
+          <input id="s-newcat" placeholder="שם קטגוריה חדשה">
+          <button type="button" class="textbtn" id="s-addcat">הוספה</button>
+        </div>
+      </div>
+
+      <div class="savebar">
+        <span class="status" id="s-status" role="status">אין שינויים שלא נשמרו</span>
+        <button type="button" class="primary" id="s-save">שמירה</button>
+      </div>
+    </div>
+
+    <aside class="preview" aria-label="תצוגה מקדימה">
+      <p class="cap">כך החברים יראו את טופס דמי הקהילה</p>
+      <div class="phone"><div class="mini" id="pv"></div></div>
+    </aside>
+  </div>
+</section>
+
+<script>
+/* ---------- shared data ---------- */
+const S = {
+  title:"דמי קהילה תשפ״ז",
+  priceMode:"tiers", single:720,
+  tiers:[{n:"יחיד/ה או זוג",p:600},{n:"עם 1–3 ילדים",p:780},{n:"עם 4 ילדים ומעלה",p:900}],
+  maxInst:3,
+  methods:{paybox:true,bank:true,cash:true},
+  rules:{receipt:"opt",phone:"req",desc:"req"},
+  cats:["קידוש ואוכל","ציוד לבית הכנסת","ילדים ונוער","חגים ואירועים","אחר"],
+  archived:["סעודה שלישית (ישן)"]
+};
+const nis = v => "\u2066" + (Math.round(v*100)%100 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US")) + "\u00a0₪\u2069";
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COIL_YOU = '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#coil-you"/></svg>';
+
+/* ---------- 1. refund ---------- */
+let rMode="refund", rCat="קידוש ואוכל";
+function renderCats(){
+  $("#r-cats").innerHTML = S.cats.map((c,i)=>`<label class="chip"><input type="radio" name="cat" value="${esc(c)}" ${c===rCat?"checked":""}><span>${esc(c)}</span></label>`).join("");
+}
+function setMode(m){
+  rMode=m;
+  document.querySelectorAll('#refund .seg button').forEach(b=>b.setAttribute("aria-checked", b.dataset.mode===m));
+  const dep = m==="deposit";
+  $("#r-title").textContent = dep ? "הפקדת כסף לקופה?" : "קנית משהו לקהילה?";
+  $("#r-lede").textContent = dep ? "כתבו כמה ומתי, והרכזת תרשום את זה בקופה." : "צלמ/י את הקבלה, והרכזת תחזיר לך את הכסף.";
+  $("#r-receipt b").textContent = dep ? "האסמכתא נסרקה" : "הקבלה נסרקה";
+  $("#r-receipt p").textContent = dep ? "סכום ותאריך מולאו מהאסמכתא (מסומנים בוורוד). אסמכתא לא חובה בהפקדה." : "סכום, תאריך ותיאור מולאו מהקבלה (מסומנים בוורוד). כדאי להציץ שהכול נכון.";
+  document.querySelectorAll("#refund-form .from-receipt").forEach(x=>x.lastChild.textContent = dep ? "מהאסמכתא" : "מהקבלה");
+  $("#f-phone").hidden = dep;
+  $("#f-phone").parentElement.style.gridTemplateColumns = dep ? "1fr" : "";
+  $("#r-send-label").textContent = dep ? "עדכון הרכזת על ההפקדה" : "שליחה לרכזת";
+  $('#r-cats').closest('fieldset').querySelector('legend').textContent = dep ? "למה מיועדת ההפקדה?" : "על מה ההוצאה?";
+}
+document.querySelectorAll('#refund .seg button').forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+function syncOther(focus){ const on=rCat==="אחר"; $("#f-other").hidden=!on; if(!on){ $("#e-other").hidden=true; $("#f-other").classList.remove("err"); } else if(focus) $("#r-other").focus(); }
+$("#refund-form").addEventListener("change",e=>{ if(e.target.name==="cat"){ rCat=e.target.value; syncOther(true); } });
+$("#r-other").addEventListener("input",()=>{ $("#e-other").hidden=true; $("#f-other").classList.remove("err"); });
+$("#refund-form").addEventListener("input",e=>{
+  if(e.target.name==="amount"){ const v=parseFloat(e.target.value.replace(",",".")); $("#r-send-sum").textContent = isNaN(v)?"":nis(v); e.target.closest(".f").classList.remove("auto"); }
+  else if(e.target.closest(".f.auto")) e.target.closest(".f").classList.remove("auto");
+});
+function refundDone(d){
+  const dep = d.mode==="deposit";
+  return `
+  <div class="appbar"><div class="who">קופת הקהילה<small>בקשת החזר או הפקדה</small></div><svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg></div>
+  <div class="screen"><div class="headclip">
+    <ul class="steps" aria-label="מצב המשלוח">
+      <li><span class="tick" aria-hidden="true">✓</span>נשלח <time>14:32</time></li>
+      <li><span class="tick" aria-hidden="true">✓✓</span>הגיע לרכזת <time>14:32</time></li>
+    </ul>
+    <h1 class="title" tabindex="-1">${dep?"ההפקדה נרשמה אצל הרכזת":"הבקשה אצל הרכזת"}</h1>
+    <p class="lede">${dep?"היא תאשר כשתראה את הכסף בקופה.":"היא תעביר את ההחזר לטלפון <bdi dir=\"ltr\">"+esc(d.phone)+"</bdi>. נעדכן אותך בוואטסאפ כשזה יוצא."}</p>
+    </div>
+    <div class="copies">
+      <div class="copy-back" aria-hidden="true"><span>העתק לרכזת</span></div>
+      <div class="copy">
+        <div class="copy-head">
+          <div><b>העתק שלך</b><small>בקשה מס׳ <span class="num">0412</span> · ${esc(d.name)}</small></div>
+          <span class="stamp">ממתין לאישור</span>
+        </div>
+        <div class="line"><span>סוג</span><span>${dep?"הפקדה לקופה":"החזר הוצאה"}</span></div>
+        <div class="line"><span>קטגוריה</span><span>${esc(d.cat)}</span></div>
+        <div class="line"><span>תיאור</span><span>${esc(d.desc)}</span></div>
+        <div class="line"><span>תאריך</span><span class="num">${esc(d.date)}</span></div>
+        <div class="line"><span>קבלה</span><span>מצורפת</span></div>
+        <div class="total"><b>${dep?"סה״כ הופקד":"סה״כ להחזר"}</b><span class="num">${esc(d.sum)}</span></div>
+      </div>
+    </div>
+    <div class="strand-note">${COIL_YOU}<span>כל בקשה ותשלום הם חוט אחד בסל של הקהילה. החוט האדום הוא שלך. רק את/ה והרכזת רואים אותו.</span></div>
+  </div>
+  <div class="actions">
+    <a class="secondary outline-btn" href="https://wa.me/" target="_blank" rel="noopener">חזרה לוואטסאפ</a>
+    <button type="button" class="linkbtn wa" data-back>בקשה נוספת</button>
+  </div>`;
+}
+function fmtDate(iso){ const [y,m,dd]=iso.split("-"); return `${+dd}.${+m}.${y}`; }
+function refundData(){
+  const f=$("#refund-form");
+  const v=parseFloat(f.amount.value.replace(",","."));
+  return {mode:rMode,cat:(rCat==="אחר"&&$("#r-other").value.trim()? "אחר · "+$("#r-other").value.trim() : rCat),desc:f.desc.value,date:f.date.value||"28/11/2026",name:f.name.value,phone:f.phone.value,sum:isNaN(v)?"":nis(v)};
+}
+$("#refund-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(rCat==="אחר" && !$("#r-other").value.trim()){ $("#f-other").classList.add("err"); $("#e-other").hidden=false; $("#r-other").focus(); return; }
+  const btn=$("#r-send"); btn.disabled=true;
+  $("#r-send-label").textContent="שולח לרכזת…"; $("#r-fine").textContent="שולח את הבקשה והקבלה. אפשר להשאיר את המסך.";
+  setTimeout(()=>{
+    const live=$("#refund-done-live"); live.innerHTML=refundDone(refundData());
+    $("#refund-form").hidden=true; live.hidden=false; live.querySelector("h1").focus(); live.querySelector(".stamp").classList.add("fresh");
+    live.querySelector("[data-back]").onclick=()=>{ live.hidden=true; $("#refund-form").hidden=false; btn.disabled=false; setMode(rMode); $("#r-fine").textContent="רק הרכזת רואה את הבקשה."; };
+  },1400);
+});
+
+/* ---------- 2. dues ---------- */
+let dTier=1, dInst=3, dMethod="paybox";
+function duesPrice(){ return S.priceMode==="single" ? S.single : (S.tiers[dTier]||S.tiers[0]||{p:0}).p; }
+const DATES=["היום","01/01/2027","01/02/2027","01/03/2027","01/04/2027","01/05/2027","01/06/2027","01/07/2027","01/08/2027","01/09/2027","01/10/2027","01/11/2027"];
+function instAmounts(total,n){ const base=Math.floor(total/n); const a=Array(n).fill(base); a[0]+= total-base*n; return a; }
+function ticketHTML(total,n,paidFirst){
+  return instAmounts(total,n).map((a,i)=>`<div class="cell ${i===0&&!paidFirst?"now":""} ${i===0&&paidFirst?"paid":""}" role="listitem">
+    ${i===0&&paidFirst?'<span class="punch" aria-hidden="true"></span>':""}
+    <div class="k">${i===0&&paidFirst?"שולם · ממתין לאישור":"תשלום "+(i+1)}</div>
+    <span class="v num">${nis(a)}</span><div class="d">${DATES[i]}</div></div>`).join("");
+}
+function renderDues(){
+  const tiersEl=$("#d-tiers");
+  if(S.priceMode==="single"){ tiersEl.innerHTML=`<div class="opt" style="cursor:default"><span class="lab">לכל משפחה</span><span class="leader"></span><span class="price num">${nis(S.single)}</span></div>`; }
+  else tiersEl.innerHTML=S.tiers.map((t,i)=>`<label class="opt"><input type="radio" name="tier" value="${i}" ${i===dTier?"checked":""}><span class="lab">${esc(t.n)}${i===1?"<small>כמו בשנה שעברה</small>":""}</span><span class="leader" aria-hidden="true"></span><span class="price num">${nis(t.p)}</span></label>`).join("");
+  if(dInst>S.maxInst) dInst=S.maxInst;
+  const opts=[1]; if(S.maxInst>1) opts.push(S.maxInst);
+  $("#d-inst").className="seg";
+  $("#d-inst").innerHTML=opts.map(n=>`<button type="button" role="radio" aria-checked="${n===dInst}" data-n="${n}">${n===1?"תשלום אחד":n+" תשלומים"}</button>`).join("");
+  $("#d-ticket").innerHTML=ticketHTML(duesPrice(),dInst,false);
+  $("#d-ticket").style.display = dInst>1?"flex":"none"; $(".ticket-note").style.display = dInst>1?"block":"none";
+  const now=instAmounts(duesPrice(),dInst)[0];
+  $("#d-paid-sum").textContent=nis(now);
+  renderMethods();
+}
+function renderMethods(){
+  const M=[];
+  if(S.methods.paybox) M.push(["paybox","פייבוקס","נפתח באפליקציה",`<a class="outline-btn" href="https://www.payboxapp.com/" target="_blank" rel="noopener">לתשלום בפייבוקס<svg width="18" height="18" aria-hidden="true"><use href="#i-out"/></svg></a><p style="margin:8px 0 0">שילמת? חזרו לכאן ולחצו "שילמתי".</p>`]);
+  if(S.methods.bank) M.push(["bank","העברה בנקאית","פרטי החשבון להעתקה",
+    [["בנק","[שם הבנק]"],["סניף","[000]"],["חשבון","[000000]"],["על שם","עמותת הקהילה"]].map(([k,v])=>`<div class="copyrow"><div><span>${k}</span><b class="${/\d/.test(v)&&k!=="בנק"?"num":""}">${v}</b></div><button type="button" class="copybtn" data-copy="${v}" aria-label="העתקת ${k}">העתקה</button></div>`).join("")]);
+  if(S.methods.cash) M.push(["cash","מזומן לרכזת","הרכזת תאשר כשתקבל",`<p>במעטפה עם שם המשפחה, לתיבה של הרכזת בבית הכנסת.</p>`]);
+  if(!M.find(m=>m[0]===dMethod)) dMethod=M[0]?M[0][0]:"";
+  const fine={paybox:"קודם משלמים בפייבוקס, ואז לוחצים כאן. רק הרכזת רואה מי שילם.",bank:"קודם מעבירים, ואז לוחצים כאן. רק הרכזת רואה מי שילם.",cash:"לוחצים כאן כשהמעטפה בתיבה. רק הרכזת רואה מי שילם."}[dMethod];
+  if($("#d-fine")) $("#d-fine").textContent=fine||"רק הרכזת רואה מי שילם.";
+  $("#d-methods").innerHTML = M.map(([k,l,s,panel])=>`<label class="opt with-panel" style="margin-bottom:8px"><input type="radio" name="method" value="${k}" ${k===dMethod?"checked":""}><span class="lab">${l}<small>${s}</small></span></label>${k===dMethod?`<div class="method-panel">${panel}</div>`:""}`).join("");
+}
+$("#d-tiers").addEventListener("change",e=>{ dTier=+e.target.value; renderDues(); });
+$("#d-inst").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; dInst=+b.dataset.n; renderDues(); });
+$("#d-methods").addEventListener("change",e=>{ dMethod=e.target.value; renderMethods(); $("#d-methods input:checked").focus(); });
+$("#d-methods").addEventListener("click",e=>{ const b=e.target.closest(".copybtn"); if(!b) return; navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy).catch(()=>{}); b.textContent="הועתק ✓"; setTimeout(()=>b.textContent="העתקה",1800); });
+function duesDone(fam,method){
+  const ml={paybox:"בפייבוקס",bank:"בהעברה בנקאית",cash:"במזומן"}[method]||"";
+  return `
+  <div class="appbar"><div class="who">קופת הקהילה<small>דמי קהילה</small></div><svg class="emblem" aria-hidden="true"><use href="#emblem"/></svg></div>
+  <div class="screen"><div class="headclip">
+    <ul class="steps" aria-label="מצב העדכון">
+      <li><span class="tick" aria-hidden="true">✓</span>נשלח <time>21:07</time></li>
+      <li><span class="tick" aria-hidden="true">✓✓</span>הגיע לרכזת <time>21:07</time></li>
+    </ul>
+    <h1 class="title" tabindex="-1">תודה, משפחת ${esc(fam)}</h1>
+    <p class="lede">הרכזת קיבלה עדכון ששילמתם ${ml}. כשתראה את הכסף היא תנקב את התשלום בכרטיסייה.</p>
+    </div>
+    <div class="ticket" role="list" aria-label="הכרטיסייה שלכם">${ticketHTML(duesPrice(),dInst,true)}</div>
+    <p class="ticket-note">${dInst>1?"תזכורת לתשלום הבא תגיע בקבוצה לפני 01/01/2027.":"זהו, אין תשלומים נוספים השנה."}</p>
+    <div class="copies">
+      <div class="copy-back" aria-hidden="true"><span>העתק לרכזת</span></div>
+      <div class="copy">
+        <div class="copy-head">
+          <div><b>העתק שלכם</b><small>${esc(S.title)} · משפחת ${esc(fam)}</small></div>
+          <span class="stamp">ממתין לאישור</span>
+        </div>
+        <div class="line"><span>מדרגה</span><span>${S.priceMode==="single"?"לכל משפחה":esc((S.tiers[dTier]||{}).n||"")}</span></div>
+        <div class="line"><span>סה״כ לשנה</span><span class="num">${nis(duesPrice())}</span></div>
+        <div class="line"><span>אמצעי תשלום</span><span>${ml.replace(/^ב/,"")}</span></div>
+        ${dInst>1?`<div class="line"><span>נשאר לשלם</span><span class="num">${nis(duesPrice()-instAmounts(duesPrice(),dInst)[0])}</span></div>`:""}
+        <div class="total"><b>שולם עכשיו</b><span class="num">${nis(instAmounts(duesPrice(),dInst)[0])}</span></div>
+      </div>
+    </div>
+    <div class="strand-note">${COIL_YOU}<span>המשפחה שלכם היא חוט אחד בסל של הקהילה. החוט האדום הוא שלכם. אף אחד אחר לא רואה מי שילם, רק הרכזת.</span></div>
+  </div>
+  <div class="actions">
+    <a class="secondary outline-btn" href="https://wa.me/" target="_blank" rel="noopener">חזרה לוואטסאפ</a>
+    <button type="button" class="linkbtn wa" data-back>חזרה לטופס</button>
+  </div>`;
+}
+$("#dues-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const b=$("#d-paid"); b.disabled=true; const keep=b.innerHTML; b.textContent="מעדכן את הרכזת…";
+  setTimeout(()=>{
+    const live=$("#dues-done-live"); live.innerHTML=duesDone($("#dues-form").family.value||"",dMethod);
+    const pu=live.querySelector(".punch"); if(pu) pu.classList.add("fresh");
+    $("#dues-form").hidden=true; live.hidden=false; live.querySelector("h1").focus();
+    live.querySelector("[data-back]").onclick=()=>{ live.hidden=true; $("#dues-form").hidden=false; b.disabled=false; b.innerHTML=keep; renderDues(); };
+  },1200);
+});
+
+/* ---------- 3. settings ---------- */
+let dirty=0;
+function markDirty(){ dirty++; $("#s-status").textContent = "יש שינויים שלא נשמרו — החברים עוד רואים את הגרסה הקודמת"; }
+function renderTiers(){
+  $("#s-tiers").innerHTML=S.tiers.map((t,i)=>`<div class="tier-row">
+    <label class="f"><span class="cap">מדרגה ${i+1}</span><input value="${esc(t.n)}" data-i="${i}" data-k="n"></label>
+    <label class="f"><span class="cap">מחיר ₪</span><input class="num" inputmode="numeric" value="${t.p}" data-i="${i}" data-k="p"></label>
+    <button type="button" class="iconbtn" data-del="${i}" aria-label="הסרת המדרגה ${esc(t.n)}" ${S.tiers.length<2?"disabled":""}><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="tier-warn" data-warn="${i}" ${t.p>0?"hidden":""}><svg width="18" height="18" aria-hidden="true"><use href="#i-warn"/></svg>אין מחיר — החברים יראו ₪ 0</div>
+  </div>`).join("");
+}
+function seesHTML(){
+  const pr = S.priceMode==="single" ? `לכל משפחה ${nis(S.single)}` : S.tiers.map(t=>`${esc(t.n)} ${nis(t.p)}`).join(" · ");
+  const m=[S.methods.paybox&&"פייבוקס",S.methods.bank&&"העברה",S.methods.cash&&"מזומן"].filter(Boolean).join(", ")||"אין אמצעי תשלום פעיל — החברים לא יוכלו לשלם";
+  return `<b>החברים יראו:</b>${pr}<br>עד ${S.maxInst===1?"תשלום אחד":S.maxInst+" תשלומים"} · ${m}`;
+}
+function renderPreview(){
+  $("#s-sees").innerHTML=seesHTML();
+  const rows = S.priceMode==="single" ? `<div class="opt"><span class="lab">לכל משפחה</span><span class="leader"></span><span class="price num">${nis(S.single)}</span></div>`
+    : S.tiers.map((t,i)=>`<div class="opt"><input type="radio" tabindex="-1" ${i===1?"checked":""} aria-hidden="true"><span class="lab">${esc(t.n)}</span><span class="leader"></span><span class="price num">${nis(t.p)}</span></div>`).join("");
+  const m=[S.methods.paybox&&"פייבוקס",S.methods.bank&&"העברה בנקאית",S.methods.cash&&"מזומן לרכזת"].filter(Boolean);
+  $("#pv").innerHTML=`<h1 class="title">${esc(S.title)}</h1><div class="tiers" inert>${rows}</div>
+    <p style="margin:0 0 6px;font-weight:700">${S.maxInst>1?"אפשר עד "+S.maxInst+" תשלומים":"תשלום אחד"}</p>
+    <p style="margin:0;color:var(--muted)">${m.length?m.join(" · "):"אין אמצעי תשלום פעיל"}</p>`;
+  renderDues(); // the member form above follows the coordinator's settings
+}
+$("#s-tiers").addEventListener("input",e=>{ const i=+e.target.dataset.i,k=e.target.dataset.k; if(isNaN(i)) return; S.tiers[i][k]= k==="p" ? (parseInt(e.target.value.replace(/\D/g,""))||0) : e.target.value; const w=$(`[data-warn="${i}"]`); if(w) w.hidden=S.tiers[i].p>0; markDirty(); renderPreview(); });
+$("#s-tiers").addEventListener("click",e=>{ const b=e.target.closest("[data-del]"); if(!b) return; S.tiers.splice(+b.dataset.del,1); if(dTier>=S.tiers.length) dTier=0; markDirty(); renderTiers(); renderPreview(); });
+$("#s-add-tier").onclick=()=>{ S.tiers.push({n:"מדרגה חדשה",p:0}); markDirty(); renderTiers(); renderPreview(); const ins=$("#s-tiers").querySelectorAll('input[data-k="n"]'); ins[ins.length-1].select(); };
+$("#s-pricemode").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.priceMode=b.dataset.pm; document.querySelectorAll("#s-pricemode button").forEach(x=>x.setAttribute("aria-checked",x===b)); $("#s-single").hidden=S.priceMode!=="single"; $("#s-tiers-wrap").hidden=S.priceMode==="single"; markDirty(); renderPreview(); });
+$("#s-single-price").addEventListener("input",e=>{ S.single=parseInt(e.target.value.replace(/\D/g,""))||0; markDirty(); renderPreview(); });
+$("#s-title").addEventListener("input",e=>{ S.title=e.target.value; $("#d-title").textContent=S.title; markDirty(); renderPreview(); });
+$("#s-comm").addEventListener("input",e=>{ const v=e.target.value.trim()||"קופת הקהילה"; document.querySelectorAll(".appbar .who").forEach(w=>w.firstChild.textContent=v); markDirty(); });
+function setInst(n){ S.maxInst=Math.max(1,Math.min(12,n)); $("#s-inst").textContent=S.maxInst; $("#s-inst-minus").disabled=S.maxInst===1; markDirty(); renderPreview(); }
+$("#s-inst-minus").onclick=()=>setInst(S.maxInst-1); $("#s-inst-plus").onclick=()=>setInst(S.maxInst+1);
+document.querySelectorAll("#s-methods .switch").forEach(sw=>sw.addEventListener("click",()=>{
+  const on = sw.getAttribute("aria-checked")!=="true"; sw.setAttribute("aria-checked",on);
+  sw.previousElementSibling.textContent = on?"פעיל":"כבוי";
+  S.methods[sw.dataset.m]=on; document.querySelector(`.sub-fields[data-for="${sw.dataset.m}"]`).hidden=!on; markDirty(); renderPreview();
+}));
+const RULES=[["receipt","צילום קבלה","בלי קבלה הרכזת צריכה לברר לבד"],["phone","טלפון להחזר","לאן להעביר את הכסף"],["desc","תיאור קצר","על מה הכסף יצא"]];
+function renderRules(){
+  $("#s-rules").innerHTML = `<div class="fieldrule"><div class="lab">סכום, שם, קטגוריה</div><div class="fixed">תמיד חובה</div></div>` +
+  RULES.map(([k,l,s])=>`<div class="fieldrule"><div class="lab" id="rl-${k}">${l}<small>${s}</small></div>
+    <div class="seg three" role="radiogroup" aria-labelledby="rl-${k}">${[["hide","מוסתר"],["opt","רשות"],["req","חובה"]].map(([v,t])=>`<button type="button" role="radio" aria-checked="${S.rules[k]===v}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div></div>`).join("");
+}
+$("#s-rules").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; S.rules[b.dataset.k]=b.dataset.v; markDirty(); renderRules(); applyRules(); $(`#s-rules [data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`).focus(); });
+function applyRules(){
+  $("#r-receipt").hidden = S.rules.receipt==="hide";
+  $("#f-desc").hidden = S.rules.desc==="hide";
+  if(rMode!=="deposit") $("#f-phone").hidden = S.rules.phone==="hide";
+}
+function renderCatsEditor(){
+  $("#s-catlist").innerHTML=S.cats.map((c,i)=>`<li class="cat">
+    <span class="pos num" aria-hidden="true">${i+1}</span>
+    <input value="${esc(c)}" data-ci="${i}" aria-label="שם קטגוריה ${i+1}">
+    <button type="button" class="iconbtn" data-up="${i}" aria-label="להזיז את ${esc(c)} למעלה" ${i===0?"disabled":""}><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+    <button type="button" class="iconbtn" data-dn="${i}" aria-label="להזיז את ${esc(c)} למטה" ${i===S.cats.length-1?"disabled":""}><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    <button type="button" class="textbtn" data-ar="${i}">לארכיון</button></li>`).join("");
+  $("#s-arch summary").textContent=`בארכיון (${S.archived.length})`;
+  $("#s-archlist").innerHTML=S.archived.map((c,i)=>`<div class="arch-row"><span>${esc(c)}</span><button type="button" class="textbtn" data-rs="${i}">החזרה לטופס</button></div>`).join("") || `<p class="hint" style="margin:0">אין קטגוריות בארכיון.</p>`;
+  renderCats();
+}
+$("#s-catlist").addEventListener("input",e=>{ const i=e.target.dataset.ci; if(i===undefined) return; const old=S.cats[i]; S.cats[i]=e.target.value; if(rCat===old) rCat=e.target.value; markDirty(); renderCats(); });
+$("#s-catlist").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const d=b.dataset; let focusSel=null;
+  if(d.up!==undefined){ const i=+d.up; [S.cats[i-1],S.cats[i]]=[S.cats[i],S.cats[i-1]]; focusSel=`[data-up="${i-1}"]`; if(i-1===0) focusSel=`[data-dn="0"]`; }
+  if(d.dn!==undefined){ const i=+d.dn; [S.cats[i+1],S.cats[i]]=[S.cats[i],S.cats[i+1]]; focusSel=`[data-dn="${i+1}"]`; if(i+1===S.cats.length-1) focusSel=`[data-up="${i+1}"]`; }
+  if(d.ar!==undefined){ S.archived.push(S.cats.splice(+d.ar,1)[0]); }
+  markDirty(); renderCatsEditor(); if(focusSel) $("#s-catlist "+focusSel).focus();
+});
+$("#s-archlist").addEventListener("click",e=>{ const b=e.target.closest("[data-rs]"); if(!b) return; S.cats.push(S.archived.splice(+b.dataset.rs,1)[0]); markDirty(); renderCatsEditor(); });
+$("#s-addcat").onclick=()=>{ const v=$("#s-newcat").value.trim(); if(!v){ $("#s-newcat").focus(); return; } S.cats.push(v); $("#s-newcat").value=""; markDirty(); renderCatsEditor(); };
+$("#s-newcat").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#s-addcat").click(); }});
+$("#settings").addEventListener("input",e=>{ if(e.target.closest(".sub-fields")) markDirty(); });
+$("#s-save").onclick=()=>{
+  const b=$("#s-save"); if(!dirty){ $("#s-status").textContent="אין שינויים לשמור"; return; }
+  b.disabled=true; b.textContent="שומר…"; $("#s-status").textContent="שומר את השינויים…";
+  setTimeout(()=>{ dirty=0; b.disabled=false; b.textContent="שמירה"; const n=S.priceMode==="single"?"מחיר אחד":S.tiers.length+" מדרגות"; $("#s-status").textContent=`נשמר ב־20:41 · החברים רואים עכשיו ${n}, עד ${S.maxInst} תשלומים`; },1000);
+};
+
+/* ---------- init ---------- */
+setMode("refund"); renderCats(); renderTiers(); renderRules(); renderCatsEditor(); renderPreview(); applyRules();
+$("#refund-done").innerHTML = refundDone({mode:"refund",cat:"קידוש ואוכל",desc:"חד-פעמיות ושתייה לקידוש",date:"28/11/2026",name:"מיכל אברהמי",phone:"052-731-8846",sum:nis(87.4)});
+dInst=3; $("#dues-done").innerHTML = duesDone("אברהמי","paybox");
+</script>
+</body>
+</html>
