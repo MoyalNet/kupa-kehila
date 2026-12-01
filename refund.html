@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>דיווח הוצאה והחזר כספי</title>
+<meta name="theme-color" content="#F3EFE6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Miriam+Libre:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/kupa.css">
+</head>
+<body>
+<main class="page">
+<div class="phone">
+  <div class="appbar">
+    <div class="who"><span class="org">קופת הקהילה</span><small>דיווח הוצאה</small></div>
+    <svg class="emblem" aria-hidden="true"><use href="#emblem"></use></svg>
+  </div>
+
+  <p class="loadline" id="loading">טוענים את הטופס…</p>
+
+  <form class="view" id="form" novalidate hidden>
+    <div class="screen">
+      <div class="headclip">
+        <h1 class="title" id="title">קנית משהו לקהילה?</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+
+      <div class="seg" role="radiogroup" aria-label="סוג הדיווח" id="mode">
+        <button type="button" role="radio" aria-checked="true" data-mode="refund">הוצאתי ומבקש/ת החזר</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="deposit">הפקדתי לקופה</button>
+      </div>
+
+      <div id="file-wrap" style="margin-top:14px">
+        <input type="file" id="file" accept="image/*,application/pdf" hidden>
+        <div class="capture" id="capture">
+          <button type="button" class="btn-capture" id="cam"><svg aria-hidden="true"><use href="#i-camera"></use></svg><span id="cam-l">צילום החשבונית</span></button>
+          <p class="fine" id="inv-note" style="text-align:start;margin:0"></p>
+        </div>
+        <div class="fileprev" id="prev" hidden></div>
+        <p class="err-msg" id="e-file" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>צרפו צילום של החשבונית או קובץ PDF</p>
+      </div>
+
+      <fieldset>
+        <legend class="glabel" id="cat-l">על מה ההוצאה?</legend>
+        <div class="chips" id="cats"></div>
+      </fieldset>
+      <p class="err-msg" id="e-cat" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>בחרו קטגוריה</p>
+      <label class="f" id="f-other" hidden>
+        <span class="cap">מה בדיוק? (כמה מילים)</span>
+        <input id="other" maxlength="60" autocomplete="off" placeholder="למשל: מתנה לגננת">
+      </label>
+      <p class="err-msg" id="e-other" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>כתבו במילה או שתיים על מה ההוצאה</p>
+
+      <label class="f" id="f-amount">
+        <span class="cap">סכום בשקלים</span>
+        <input class="num" id="amount" inputmode="decimal" autocomplete="off" placeholder="למשל 87.40">
+      </label>
+      <p class="err-msg" id="e-amount" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>כתבו כמה שילמתם, למשל 87.40</p>
+
+      <label class="f">
+        <span class="cap">תיאור קצר</span>
+        <input id="desc" maxlength="160" placeholder="למשל: כיבוד לערב נשים">
+      </label>
+
+      <label class="f">
+        <span class="cap">תאריך (יום/חודש/שנה)</span>
+        <input class="num" id="date" inputmode="numeric" dir="ltr" style="text-align:right">
+      </label>
+
+      <div class="row2">
+        <label class="f">
+          <span class="cap">שם<span class="saved-tag" id="name-saved" hidden>נשמר</span></span>
+          <input id="name" autocomplete="name">
+        </label>
+        <label class="f">
+          <span class="cap">טלפון</span>
+          <input type="tel" inputmode="tel" id="phone" autocomplete="tel" dir="ltr" style="text-align:right">
+        </label>
+      </div>
+      <p class="err-msg" id="e-name" hidden><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>כתבו שם וטלפון, כדי שנדע למי להחזיר</p>
+
+      <fieldset id="pay-f">
+        <legend class="glabel">איך להחזיר לך את הכסף?</legend>
+        <div class="seg three" role="radiogroup" aria-label="אמצעי החזר" id="pay"></div>
+        <label class="f" id="f-bank" hidden style="margin-top:10px">
+          <span class="cap">פרטי חשבון: בנק, סניף, מספר חשבון, על שם</span>
+          <textarea id="bank" maxlength="200"></textarea>
+        </label>
+        <p class="fine" style="text-align:start;margin:6px 0 0">לא תמיד כל אמצעי מתאפשר. אם צריך, הרכזת תתאם איתך.</p>
+      </fieldset>
+
+      <ul class="mylist" id="mine" aria-label="הדיווחים שלך"></ul>
+    </div>
+    <div class="actions">
+      <div class="wait" id="sending" role="status" hidden><b id="sending-t">שולחים לרכזת…</b></div>
+      <div class="alert" id="send-err" role="alert" hidden><b><svg width="20" height="20" aria-hidden="true"><use href="#i-warn"></use></svg>הדיווח עוד לא נשלח</b><p id="send-err-t">בדקו את הקליטה ונסו שוב. מה שמילאתם נשאר כאן.</p></div>
+      <button class="primary" type="submit" id="go"><span id="go-l">שליחה לרכזת</span><span class="num" id="go-sum"></span></button>
+      <p class="fine">רק הרכזת רואה את הדיווח.</p>
+    </div>
+  </form>
+
+  <div class="view" id="done" hidden></div>
+</div>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var K = window.Kupa, $ = K.$, C = null, mode = 'refund', cat = null, pay = K.store.get('payback', null), file = null;
+  var PAY = { bit: 'ביט', paybox: 'פייבוקס', bank: 'העברה בנקאית' };
+
+  K.sprite('');
+  K.config(function (cfg) { C = cfg; render(); }).catch(function () {
+    $('#loading').textContent = 'לא הצלחנו לטעון את הטופס. בדקו את הקליטה ורעננו את הדף.';
+  });
+
+  function render() {
+    var r = C.refund || {};
+    document.title = (r.title || 'דיווח הוצאה') + ' · ' + (C.org || '');
+    K.$$('.org').forEach(function (e) { e.textContent = C.org || 'קופת הקהילה'; });
+    renderMode();
+    var cats = (C.cats || []).slice();
+    if (r.other !== false) cats.push({ id: 'other', name: 'אחר' });
+    $('#cats').innerHTML = cats.map(function (c) {
+      return '<label class="chip"><input type="radio" name="cat" value="' + K.esc(c.id) + '"' + (cat === c.id ? ' checked' : '') + '><span>' + K.esc(c.name) + '</span></label>';
+    }).join('');
+    var pm = r.payMethods || {}, keys = Object.keys(PAY).filter(function (k) { return pm[k] !== false; });
+    if (keys.indexOf(pay) < 0) pay = keys.length === 1 ? keys[0] : null;
+    $('#pay').className = 'seg' + (keys.length === 3 ? ' three' : '');
+    $('#pay').innerHTML = keys.map(function (k) { return '<button type="button" role="radio" aria-checked="' + (pay === k) + '" data-pay="' + k + '">' + PAY[k] + '</button>'; }).join('');
+    $('#f-bank').hidden = pay !== 'bank';
+    if (!$('#date').value) $('#date').value = K.today();
+    if (!$('#name').value) { var n = K.store.get('name', ''); if (n) { $('#name').value = n; $('#name-saved').hidden = false; } }
+    if (!$('#phone').value) $('#phone').value = K.store.get('phone', '');
+    if (!$('#bank').value) $('#bank').value = K.store.get('bank', '');
+    $('#loading').hidden = true; $('#form').hidden = false;
+    renderMine();
+  }
+
+  function renderMode() {
+    var r = C.refund || {}, dep = mode === 'deposit';
+    $('#title').textContent = dep ? 'הפקדת כסף לקופה' : (r.title || 'קנית משהו לקהילה?');
+    var inv = r.invoiceName ? 'חשבונית מס על שם ״' + r.invoiceName + '״' : 'חשבונית מס';
+    $('#lede').textContent = dep ? 'מעדכנים את הרכזת על כסף שהכנסת לקופה.' : (r.intro || ('מצלמים ' + inv + ', ממלאים כאן, והרכזת מחזירה את הכסף.'));
+    $('#inv-note').textContent = dep ? 'אישור הפקדה או צילום מסך, אם יש.' : ('צריך ' + inv + '. אפשר גם לבחור תמונה מהגלריה או קובץ PDF.');
+    $('#cam-l').textContent = dep ? 'צירוף אישור (לא חובה)' : 'צילום החשבונית' + (r.receipt === 'req' ? '' : ' (לא חובה)');
+    $('#file-wrap').hidden = !dep && r.receipt === 'hide';
+    $('#cat-l').textContent = dep ? 'לאיזו מטרה? (לא חובה)' : 'על מה ההוצאה?';
+    $('#pay-f').hidden = dep;
+    $('#go-l').textContent = dep ? 'עדכון הרכזת' : 'שליחה לרכזת';
+    sum();
+  }
+
+  function sum() { var a = parseAmount($('#amount').value); $('#go-sum').innerHTML = a ? ' · ' + K.money(a) : ''; }
+  function parseAmount(v) { var n = parseFloat(String(v || '').replace(/[^\d.,]/g, '').replace(',', '.')); return n > 0 ? Math.round(n * 100) / 100 : 0; }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) { mode = b.dataset.mode; K.$$('#mode button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); renderMode(); }
+    if (b.dataset.pay) { pay = b.dataset.pay; K.store.set('payback', pay); K.$$('#pay button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); $('#f-bank').hidden = pay !== 'bank'; if (pay === 'bank') $('#bank').focus(); }
+    if (b.id === 'cam' || b.id === 'swap') $('#file').click();
+    if (b.id === 'rm') { file = null; $('#prev').hidden = true; $('#capture').hidden = false; }
+    if (b.dataset.again != null) { $('#done').hidden = true; $('#form').hidden = false; window.scrollTo(0, 0); }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.name === 'cat') {
+      cat = e.target.value; $('#e-cat').hidden = true;
+      $('#f-other').hidden = cat !== 'other'; if (cat !== 'other') $('#e-other').hidden = true; else $('#other').focus();
+    }
+  });
+  $('#amount').addEventListener('input', function () { $('#e-amount').hidden = true; $('#f-amount').classList.remove('err'); sum(); });
+  $('#other').addEventListener('input', function () { $('#e-other').hidden = true; });
+  $('#name').addEventListener('input', function () { $('#name-saved').hidden = true; $('#e-name').hidden = true; });
+  $('#file').addEventListener('change', function (e) {
+    var f = e.target.files[0]; e.target.value = '';
+    K.readFile(f).then(function (r) {
+      file = r; $('#e-file').hidden = true;
+      $('#prev').innerHTML = (r.preview ? '<img alt="החשבונית" src="' + r.preview + '">' : '<span class="pdf">PDF</span>') +
+        '<div style="flex:1"><b>החשבונית צורפה</b><button type="button" class="linkbtn" id="swap">החלפה</button></div><button type="button" class="linkbtn" id="rm">הסרה</button>';
+      $('#prev').hidden = false; $('#capture').hidden = true;
+    }).catch(function (err) { K.toast(err.message); });
+  });
+
+  $('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = C.refund || {}, dep = mode === 'deposit', amount = parseAmount($('#amount').value), first = null;
+    var fail = function (el, focus) { el.hidden = false; if (!first) first = focus || el; };
+    if (!dep && r.receipt === 'req' && !file) fail($('#e-file'), $('#cam'));
+    if (!dep && !cat) fail($('#e-cat'));
+    if (cat === 'other' && !$('#other').value.trim()) fail($('#e-other'), $('#other'));
+    if (!amount) { $('#f-amount').classList.add('err'); fail($('#e-amount'), $('#amount')); }
+    if (!$('#name').value.trim() || (!dep && !$('#phone').value.trim())) fail($('#e-name'), $('#name'));
+    if (!dep && !pay) { K.toast('בחרו איך להחזיר לך את הכסף'); if (!first) first = $('#pay'); }
+    if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (first.focus) first.focus({ preventScroll: true }); return; }
+
+    K.store.set('name', $('#name').value.trim()); K.store.set('phone', $('#phone').value.trim()); if (pay === 'bank') K.store.set('bank', $('#bank').value.trim());
+    var catName = cat === 'other' ? 'אחר' : ((C.cats || []).filter(function (c) { return c.id === cat; })[0] || {}).name || '';
+    var data = { kind: mode, catId: cat || '', other: cat === 'other' ? $('#other').value.trim() : '', amount: amount, desc: $('#desc').value.trim(), date: $('#date').value.trim(),
+      name: $('#name').value.trim(), phone: $('#phone').value.trim(), payMethod: dep ? '' : pay, payDetails: pay === 'bank' && !dep ? $('#bank').value.trim() : '',
+      file: file ? { type: file.type, b64: file.b64 } : null };
+    $('#go').disabled = true; $('#sending').hidden = false; $('#send-err').hidden = true;
+    $('#sending-t').textContent = file ? 'מעלים את החשבונית ושולחים לרכזת… אם הקליטה איטית זה לוקח כמה שניות.' : 'שולחים לרכזת…';
+    K.post({ a: 'refund', data: data }).then(function (res) {
+      if (!res || !res.ok) throw new Error(res && res.error);
+      K.mine.add({ id: res.id, kind: 'refund', amount: amount, label: (dep ? 'הפקדה' : (cat === 'other' ? 'אחר · ' + data.other : catName)), at: Date.now(), status: 'new' });
+      showDone(data, catName, res.id);
+      file = null; $('#prev').hidden = true; $('#capture').hidden = false;
+      ['amount', 'desc', 'other'].forEach(function (id) { $('#' + id).value = ''; }); sum();
+    }).catch(function (err) {
+      $('#send-err').hidden = false;
+      $('#send-err-t').textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'בדקו את הקליטה ונסו שוב. מה שמילאתם נשאר כאן.';
+    }).then(function () { $('#go').disabled = false; $('#sending').hidden = true; });
+  });
+
+  function showDone(d, catName, id) {
+    var now = K.time(), dep = d.kind === 'deposit', who = K.esc(C.coordinator || 'הרכזת');
+    var how = d.payMethod === 'bank' ? 'בהעברה בנקאית' : d.payMethod === 'bit' ? 'בביט לטלפון ' + K.esc(d.phone) : 'בפייבוקס לטלפון ' + K.esc(d.phone);
+    $('#done').innerHTML =
+      '<div class="screen"><div class="headclip"><ul class="steps" aria-label="מצב המשלוח">' +
+      '<li><span class="tick" aria-hidden="true">✓</span>נשלח <time>' + now + '</time></li>' +
+      '<li><span class="tick" aria-hidden="true">✓✓</span>הגיע לרכזת <time>' + now + '</time></li></ul>' +
+      '<h1 class="title" tabindex="-1">' + (dep ? 'תודה! העדכון אצל ' + who : 'הבקשה אצל ' + who) + '</h1>' +
+      '<p class="lede">' + (dep ? 'היא תסמן את ההפקדה בקופה.' : 'אחרי שתאשר, היא תחזיר לך את הכסף ' + how + '.') + '</p></div>' +
+      '<div class="copies"><div class="copy-back" aria-hidden="true"><span>העתק לרכזת</span></div><div class="copy">' +
+      '<div class="copy-head"><div><b>העתק שלך</b><small>' + K.esc(d.name) + '</small></div><span class="stamp">ממתין לאישור</span></div>' +
+      '<div class="line"><span>סוג</span><span>' + (dep ? 'הפקדה לקופה' : 'החזר הוצאה') + '</span></div>' +
+      (catName ? '<div class="line"><span>קטגוריה</span><span>' + K.esc(catName + (d.other ? ' · ' + d.other : '')) + '</span></div>' : '') +
+      (d.desc ? '<div class="line"><span>תיאור</span><span>' + K.esc(d.desc) + '</span></div>' : '') +
+      '<div class="line"><span>תאריך</span><span class="num">' + K.esc(d.date) + '</span></div>' +
+      '<div class="line"><span>חשבונית</span><span>' + (d.file ? 'מצורפת' : 'לא צורפה') + '</span></div>' +
+      '<div class="total"><b>' + (dep ? 'סה״כ הופקד' : 'סה״כ להחזר') + '</b><span class="num">' + K.money(d.amount) + '</span></div></div></div>' +
+      '<div class="strand-note"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#coil-you"></use></svg><span>תודה שהשקעת מכספך לקהילה. רק את/ה והרכזת רואים את הבקשה.</span></div></div>' +
+      '<div class="actions">' + (C.coordinatorWhatsapp ? '<a class="secondary outline-btn" href="' + K.wa(C.coordinatorWhatsapp) + '" target="_blank" rel="noopener">הודעה לרכזת בוואטסאפ</a>' : '') +
+      '<button type="button" class="linkbtn wa" data-again>דיווח נוסף</button></div>';
+    $('#form').hidden = true; $('#done').hidden = false; window.scrollTo(0, 0);
+    var h = $('#done .title'); if (h) h.focus();
+    renderMine();
+  }
+
+  function renderMine() {
+    var draw = function (l) {
+      $('#mine').innerHTML = l.length ? '<li style="border:0;padding-bottom:0"><b>הדיווחים ששלחת מהטלפון הזה</b></li>' + l.slice(0, 6).map(function (x) {
+        var s = K.statusText[x.status] || K.statusText['new'];
+        return '<li><span>' + K.money(x.amount) + ' · ' + K.esc(x.label) + '<br><span class="fine">' + K.date(x.at) + '</span></span><span class="badge ' + s[1] + '">' + s[0] + '</span></li>';
+      }).join('') : '';
+    };
+    draw(K.mine.list('refund')); K.mine.refresh('refund').then(draw);
+  }
+})();
+</script>
+</body>
+</html>

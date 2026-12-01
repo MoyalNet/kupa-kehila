@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניהול קופת הקהילה</title>
+<meta name="theme-color" content="#1E2A55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Miriam+Libre:wght@400;600;700&display=swap">
+<style>
+:root{--paper:#F3EFE6;--card:#FBF9F4;--ink:#1E2A55;--blue:#3255A4;--red:#B42F26;--green:#2E6B4F;--amber:#8A5A00;--amberbg:#FAF0DC;--line:#D9D2C2;--line2:#E8E2D4;--muted:#5A5F73;--nav:#1E2A55;--h:"Miriam Libre",Alef,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 Alef,system-ui,sans-serif}
+h1,h2,h3,.num{font-family:var(--h)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.no{color:var(--red);border-color:#E9C2BC}
+.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+input.in,select.in,textarea.in{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;font-size:16px}
+textarea.in{min-height:80px}
+label.fl{display:grid;gap:5px;font-weight:700;font-size:15px}
+label.fl small{font-weight:400;color:var(--muted)}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{background:var(--card);border:1.5px solid var(--ink);border-radius:16px;padding:28px;width:min(380px,100%);display:grid;gap:14px;text-align:center}
+.login h1{margin:0;font-size:26px}
+/* layout */
+.app{display:flex;min-height:100vh}
+aside{flex:0 0 240px;background:var(--nav);color:#C9CEDF;padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px;color:#fff}
+.brand b{font-family:var(--h);font-size:17px;display:block}
+.brand small{color:#B9C0D6;font-size:12px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;min-height:44px;box-sizing:border-box;font-size:15px}
+nav button[aria-current="page"]{background:#2C3A6B;color:#fff;font-weight:700}
+nav button:focus-visible{outline:3px solid #8FA3D1}
+nav .cnt{margin-inline-start:auto;background:#D9A441;color:var(--ink);font-weight:700;font-size:12px;border-radius:10px;padding:0 8px;line-height:20px}
+.side-foot{margin-top:auto;font-size:13px;color:#B9C0D6;display:grid;gap:8px}
+.side-foot button{all:unset;cursor:pointer;color:#fff;text-decoration:underline}
+main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{margin:0;font-size:28px}
+.top .sub{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{margin:0 0 12px;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi .l{color:var(--muted);font-size:14px}
+.kpi .v{font-family:var(--h);font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:13px;color:var(--muted)}
+.kpi.warn{background:var(--amberbg);border-color:#EAD3A0}
+.kpi.warn .l,.kpi.warn .s{color:var(--amber)}
+.bar{height:10px;border-radius:5px;background:var(--line2);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.ctab{width:100%;border-collapse:collapse;font-size:15px}
+.ctab th{font-weight:400;color:var(--muted);font-size:13px;text-align:start;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ctab td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.ctab td.n,.ctab th.n{text-align:left}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.items{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
+.item .t{font-weight:700;font-size:16px}
+.item .m{color:var(--muted);font-size:14px}
+.item .a{font-family:var(--h);font-size:20px;font-weight:700;text-align:left}
+.item .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item.new-one{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.st{font-size:13px;font-weight:700;border:1.5px solid currentColor;border-radius:6px;padding:0 8px;white-space:nowrap}
+.st.new,.st.pending{color:var(--amber)}.st.approved{color:var(--blue)}.st.paid,.st.confirmed{color:var(--green)}.st.rejected{color:var(--red)}
+.empty{color:var(--muted);text-align:center;padding:26px;border:1.5px dashed var(--line);border-radius:12px}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.switch input{width:22px;height:22px;accent-color:var(--ink)}
+.tierrow{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:end}
+.catrow{display:grid;grid-template-columns:28px minmax(0,1fr) 120px auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+.catrow .pos{color:var(--muted);font-family:var(--h)}
+.sees{background:#DCE2F0;border-radius:10px;padding:12px 14px;font-size:15px}
+.savebar{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--ink);padding:12px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:3}
+.modal{position:fixed;inset:0;background:rgba(15,20,40,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .box{background:var(--card);border-radius:14px;max-width:min(860px,96vw);max-height:92vh;overflow:auto;padding:14px;display:grid;gap:10px}
+.modal img{max-width:100%;max-height:78vh;display:block;margin:auto}
+.modal iframe{width:min(820px,90vw);height:78vh;border:0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.linkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line2)}
+.linkrow code{font-size:13px;color:var(--muted);word-break:break-all}
+@media (max-width:900px){
+  .app{flex-direction:column}
+  aside{position:sticky;top:0;height:auto;flex:none;padding:10px 12px;gap:8px;z-index:10}
+  .brand small,.side-foot{display:none}
+  nav{flex-direction:row;overflow-x:auto;gap:4px}
+  nav button{flex:none;padding:8px 12px;min-height:40px}
+  main{padding:16px 14px 60px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .catrow{grid-template-columns:24px minmax(0,1fr) 96px;}
+  .catrow .more{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}
+  .tierrow{grid-template-columns:minmax(0,1fr) 96px auto}
+}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <form id="login-f">
+    <svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true" style="margin:auto"><g fill="none" stroke-width="2.4"><circle cx="20" cy="20" r="16" stroke="#3255A4"/><circle cx="20" cy="20" r="11.5" stroke="#B42F26"/><circle cx="20" cy="20" r="7" stroke="#3255A4"/></g><circle cx="20" cy="20" r="3" fill="#1E2A55"/></svg>
+    <h1>ניהול קופת הקהילה</h1>
+    <label class="fl" style="text-align:start">קוד כניסה<input class="in" type="password" id="code" autocomplete="current-password" dir="ltr"></label>
+    <p id="login-err" style="color:var(--red);margin:0" hidden>הקוד לא נכון. נסי שוב.</p>
+    <button class="btn pri" type="submit" id="login-go">כניסה</button>
+    <p style="margin:0;color:var(--muted);font-size:14px">הקוד נשמר במכשיר הזה, כדי שלא תצטרכי להקליד אותו כל פעם.</p>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#F3EFE6"/><g fill="none" stroke-width="2.2"><circle cx="20" cy="20" r="15.5" stroke="#3255A4"/><circle cx="20" cy="20" r="11.5" stroke="#B42F26"/><circle cx="20" cy="20" r="7.5" stroke="#3255A4"/></g><circle cx="20" cy="20" r="3.2" fill="#1E2A55"/></svg>
+      <div><b id="org">קופת הקהילה</b><small>ניהול תקציב ודמי קהילה</small></div>
+    </div>
+    <nav id="nav" aria-label="ניווט">
+      <button data-v="overview" aria-current="page">לוח בקרה</button>
+      <button data-v="refunds">בקשות החזר <span class="cnt" id="c-ref" hidden></span></button>
+      <button data-v="dues">דמי קהילה <span class="cnt" id="c-dues" hidden></span></button>
+      <button data-v="cats">קטגוריות ותקציב</button>
+      <button data-v="settings">הגדרת הטפסים</button>
+    </nav>
+    <div class="side-foot"><span id="synced"></span><button id="logout" type="button">יציאה</button></div>
+  </aside>
+  <main id="main"><p>טוענים…</p></main>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="חשבונית"><div class="box" id="modal-box"></div></div>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var K = window.Kupa, $ = K.$, esc = K.esc, money = K.money;
+  var key = K.store.get('adminKey', ''), D = null, view = (location.hash || '#overview').slice(1), filt = { r: 'new', d: 'pending', q: '' };
+  var seen = K.store.get('adminSeen', {});
+  var ST = { 'new': 'חדש', approved: 'אושר · להחזיר', paid: 'הוחזר', rejected: 'נדחה', pending: 'ממתין לאישור', confirmed: 'אושר', };
+  var PAY = { bit: 'ביט', paybox: 'פייבוקס', bank: 'העברה בנקאית', cash: 'מזומן', other: 'אחר' };
+
+  function call(body) { body.a = 'admin'; body.key = key; return K.post(body).then(function (r) { if (!r || !r.ok) throw new Error(r && r.error === 'auth' ? 'auth' : ((r && r.error) || 'שגיאה')); return r; }); }
+
+  if (K.demo) { key = 'demo'; D = demoData(); start(); }
+  else if (key) load(true); else showLogin();
+
+  function showLogin() { $('#login').hidden = false; $('#app').hidden = true; $('#code').focus(); }
+  $('#login-f').addEventListener('submit', function (e) {
+    e.preventDefault(); key = $('#code').value.trim(); if (!key) return;
+    $('#login-go').disabled = true; $('#login-go').textContent = 'בודקים…';
+    load(true).then(function () { K.store.set('adminKey', key); }).catch(function () {}).then(function () { $('#login-go').disabled = false; $('#login-go').textContent = 'כניסה'; });
+  });
+  $('#logout').addEventListener('click', function () { K.store.set('adminKey', ''); location.reload(); });
+
+  function load(first) {
+    return call({ op: 'load' }).then(function (r) { D = r; K.store.set('adminKey', key); start(); stamp(); }).catch(function (err) {
+      if (err.message === 'auth') { K.store.set('adminKey', ''); showLogin(); $('#login-err').hidden = false; throw err; }
+      if (first && !D) { $('#main').innerHTML = '<div class="empty">לא הצלחנו לטעון את הנתונים. בדקי את החיבור ורענני.</div>'; $('#app').hidden = false; $('#login').hidden = true; }
+      else K.toast('לא הצלחנו לרענן. ננסה שוב בעוד דקה.');
+    });
+  }
+  function stamp() { $('#synced').textContent = 'עודכן ב-' + K.time(); }
+  setInterval(function () { if (D && !K.demo && document.visibilityState === 'visible' && !dirty) load(false); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (D && !K.demo && document.visibilityState === 'visible' && !dirty) load(false); });
+
+  var dirty = false;
+  function start() {
+    $('#login').hidden = true; $('#app').hidden = false;
+    $('#org').textContent = D.settings.org || 'קופת הקהילה';
+    counts(); go(view);
+  }
+  function counts() {
+    var nr = D.refunds.filter(function (r) { return r.status === 'new' || (r.status === 'approved' && r.kind !== 'deposit'); }).length;
+    var nd = D.payments.filter(function (p) { return p.status === 'pending'; }).length;
+    $('#c-ref').hidden = !nr; $('#c-ref').textContent = nr; $('#c-dues').hidden = !nd; $('#c-dues').textContent = nd;
+  }
+  $('#nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { if (dirty && !confirmLeave()) return; go(b.dataset.v); } });
+  function confirmLeave() { return window.confirm('יש שינויים שלא נשמרו. לצאת בלי לשמור?'); }
+  function go(v) {
+    view = v; dirty = false; history.replaceState(null, '', '#' + v);
+    K.$$('#nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === v ? 'page' : 'false'); });
+    ({ overview: vOverview, refunds: vRefunds, dues: vDues, cats: vCats, settings: vSettings }[v] || vOverview)();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- helpers ---------- */
+  function catMap() { var m = {}; D.cats.forEach(function (c) { m[c.id] = c; }); return m; }
+  function isSpent(r) { return r.kind !== 'deposit' && (r.status === 'approved' || r.status === 'paid'); }
+  function top(title, sub, actions) { return '<div class="top"><div><h1>' + esc(title) + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (actions || '') + '</div></div>'; }
+  function mark(list, kind) { list.forEach(function (x) { if (!seen[x.id]) x._new = true; seen[x.id] = 1; }); K.store.set('adminSeen', seen); }
+
+  /* ---------- overview ---------- */
+  function vOverview() {
+    var cm = catMap(), budget = D.cats.reduce(function (a, c) { return a + (+c.budget || 0); }, 0);
+    var spent = D.refunds.filter(isSpent).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);
+    var paidOut = D.refunds.filter(function (r) { return r.kind !== 'deposit' && r.status === 'paid'; }).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);
+    var deposits = D.refunds.filter(function (r) { return r.kind === 'deposit' && (r.status === 'approved' || r.status === 'paid'); }).reduce(function (a, r) { return a + (+r.amount || 0); }, 0);
+    var conf = D.payments.filter(function (p) { return p.status === 'confirmed'; }), fees = conf.reduce(function (a, p) { return a + (+p.amount || 0); }, 0);
+    var famN = {}; conf.forEach(function (p) { famN[String(p.family).trim()] = 1; });
+    var pendR = D.refunds.filter(function (r) { return r.status === 'new'; }), toPay = D.refunds.filter(function (r) { return r.status === 'approved' && r.kind !== 'deposit'; }), pendP = D.payments.filter(function (p) { return p.status === 'pending'; });
+    var pct = budget ? Math.round(spent / budget * 100) : 0;
+    var rows = D.cats.map(function (c) {
+      var s = 0, p = 0; D.refunds.forEach(function (r) { if (r.catId === c.id && r.kind !== 'deposit') { if (isSpent(r)) s += +r.amount || 0; else if (r.status === 'new') p += +r.amount || 0; } });
+      return { c: c, s: s, p: p };
+    });
+    var other = 0; D.refunds.forEach(function (r) { if (isSpent(r) && !cm[r.catId]) other += +r.amount || 0; });
+    var html = top('לוח בקרה', esc(D.settings.org || '') + ' · עודכן ב-' + K.time(), '<button class="btn" data-act="reload">רענון</button>') +
+      '<div class="kpis">' +
+      kpi('יתרה בקופה', money(fees + deposits - paidOut), 'נגבה ' + money(fees) + (deposits ? ' · הפקדות ' + money(deposits) : '') + ' · הוחזר ' + money(paidOut)) +
+      kpi('ניצול התקציב', money(spent), 'מתוך ' + money(budget) + ' · ' + pct + '%', '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(pct, 100) + '%;background:var(--blue)"></i></div>') +
+      kpi('דמי קהילה', Object.keys(famN).length + ' משפחות', money(fees) + ' אושרו' + (pendP.length ? ' · ' + pendP.length + ' ממתינים' : '')) +
+      kpi('ממתין לטיפולך', String(pendR.length + toPay.length + pendP.length), [pendR.length && pendR.length + ' בקשות לאישור', toPay.length && toPay.length + ' להחזיר', pendP.length && pendP.length + ' תשלומים לאישור'].filter(Boolean).join(' · ') || 'הכול מטופל', '', (pendR.length + toPay.length + pendP.length) ? 'warn' : '') +
+      '</div><div class="grid2"><section class="card"><h2>תקציב לפי קטגוריות</h2><div class="scroll"><table class="ctab"><thead><tr><th>קטגוריה</th><th style="width:30%">ניצול</th><th class="n">נוצל</th><th class="n">ממתין</th><th class="n">יתרה</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        var b = +x.c.budget || 0, p = b ? x.s / b * 100 : 0, pp = b ? x.p / b * 100 : 0, left = b - x.s;
+        return '<tr><td><b>' + esc(x.c.name) + '</b>' + (x.c.visible ? '' : ' <span class="st" style="color:var(--muted)">לא מוצג לחברים</span>') + '</td><td><div class="bar"><i style="width:' + Math.min(p, 100) + '%;background:' + (p > 100 ? 'var(--red)' : p > 85 ? '#D9A441' : 'var(--blue)') + '"></i><i style="width:' + Math.min(pp, Math.max(0, 100 - p)) + '%;background:repeating-linear-gradient(-45deg,#D9A441 0 3px,#F1DFB6 3px 6px)"></i></div></td><td class="n num">' + money(x.s) + '</td><td class="n num" style="color:var(--amber)">' + (x.p ? money(x.p) : '—') + '</td><td class="n num" style="' + (left < 0 ? 'color:var(--red);font-weight:700' : 'color:var(--muted)') + '">' + money(left) + '<br><small>מתוך ' + money(b) + '</small></td></tr>';
+      }).join('') + (other ? '<tr><td>אחר / ללא קטגוריה</td><td></td><td class="n num">' + money(other) + '</td><td></td><td></td></tr>' : '') +
+      '</tbody></table></div><p class="sub" style="color:var(--muted);font-size:13px;margin:10px 0 0">פס מלא: אושר או הוחזר. פס מקווקו: ממתין לאישורך.</p></section>' +
+      '<section class="card"><h2>פעילות אחרונה</h2>' + feed() + '</section></div>';
+    $('#main').innerHTML = html;
+  }
+  function kpi(l, v, s, extra, cls) { return '<div class="card kpi ' + (cls || '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + (extra || '') + '<div class="s">' + s + '</div></div>'; }
+  function feed() {
+    var ev = D.refunds.map(function (r) { return { at: r.createdAt, t: '<b>' + esc(r.name) + '</b> · ' + (r.kind === 'deposit' ? 'הפקדה' : 'בקשת החזר') + (r.catName ? ' · ' + esc(r.catName) : ''), a: r.amount, s: r.status }; })
+      .concat(D.payments.map(function (p) { return { at: p.createdAt, t: '<b>משפחת ' + esc(p.family) + '</b> · דמי קהילה · ' + esc(PAY[p.method] || p.method || ''), a: p.amount, s: p.status }; }))
+      .sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }).slice(0, 10);
+    if (!ev.length) return '<div class="empty">עוד אין פעילות. ברגע שחבר ישלח בקשה או תשלום, זה יופיע כאן.</div>';
+    return ev.map(function (e) { return '<div style="display:flex;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line2)"><span>' + e.t + '<br><small style="color:var(--muted)">' + K.date(e.at) + ' ' + K.time(e.at) + '</small></span><span style="text-align:left"><span class="num" style="font-weight:700">' + money(e.a) + '</span><br><span class="st ' + e.s + '">' + (ST[e.s] || '') + '</span></span></div>'; }).join('');
+  }
+
+  /* ---------- refunds ---------- */
+  function vRefunds() {
+    var list = D.refunds.slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+    var f = filt.r, q = filt.q.trim();
+    var chips = [['new', 'חדשות'], ['approved', 'לאשר העברה'], ['paid', 'הוחזרו'], ['rejected', 'נדחו'], ['all', 'הכול']];
+    var shown = list.filter(function (r) { return (f === 'all' || r.status === f) && (!q || (r.name + ' ' + r.desc + ' ' + r.catName + ' ' + r.other).indexOf(q) >= 0); });
+    mark(shown);
+    $('#main').innerHTML = top('בקשות החזר והפקדות', 'כל מה שחברי הקהילה שלחו בטופס הדיווח', '<button class="btn" data-act="csv-r">הורדה לאקסל</button><button class="btn" data-act="reload">רענון</button>') +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="chips">' + chips.map(function (c) { var n = c[0] === 'all' ? list.length : list.filter(function (r) { return r.status === c[0]; }).length; return '<button class="chip" data-fr="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + ' · ' + n + '</button>'; }).join('') + '</div><input class="in" style="max-width:260px" placeholder="חיפוש שם או תיאור" id="q" value="' + esc(q) + '"></div>' +
+      (shown.length ? '<div class="items">' + shown.map(refItem).join('') + '</div>' : '<div class="empty">' + (f === 'new' ? 'אין בקשות חדשות. הכול מטופל.' : 'אין כאן כלום כרגע.') + '</div>');
+    var qi = $('#q'); qi.addEventListener('input', function () { filt.q = qi.value; var p = qi.selectionStart; vRefunds(); var n = $('#q'); n.focus(); n.setSelectionRange(p, p); });
+  }
+  function refItem(r) {
+    var dep = r.kind === 'deposit', how = dep ? '' : (PAY[r.payMethod] || r.payMethod || '');
+    var acts = '';
+    if (r.fileId) acts += '<button class="btn sm" data-file="' + esc(r.fileId) + '" data-ft="' + esc(r.fileType) + '">' + (dep ? 'אישור מצורף' : 'חשבונית') + '</button>';
+    if (r.status === 'new') acts += '<button class="btn sm ok" data-rs="' + esc(r.id) + '|approved">' + (dep ? 'הכסף התקבל' : 'אישור') + '</button><button class="btn sm no" data-rs="' + esc(r.id) + '|rejected">דחייה</button>';
+    else if (r.status === 'approved' && !dep) acts += '<button class="btn sm pri" data-rs="' + esc(r.id) + '|paid">סימון שהכסף הועבר</button><button class="btn sm" data-rs="' + esc(r.id) + '|new">ביטול אישור</button>';
+    else acts += '<button class="btn sm" data-rs="' + esc(r.id) + '|new">החזרה ל"חדש"</button>';
+    if (r.phone) acts += '<a class="btn sm" href="' + K.wa(r.phone) + '" target="_blank" rel="noopener">וואטסאפ</a>';
+    return '<div class="item' + (r._new ? ' new-one' : '') + '"><div><div class="t">' + esc(r.name) + ' · ' + (dep ? 'הפקדה לקופה' : esc(r.catName || 'ללא קטגוריה')) + (r.other ? ' · ' + esc(r.other) : '') + ' <span class="st ' + esc(r.status) + '">' + (ST[r.status] || '') + '</span></div>' +
+      '<div class="m">' + [r.desc && esc(r.desc), r.date && 'תאריך ' + esc(r.date), 'נשלח ' + K.date(r.createdAt)].filter(Boolean).join(' · ') + '</div>' +
+      (dep ? '' : '<div class="m">החזר ב' + esc(how) + (r.phone ? ' · <span dir="ltr">' + esc(r.phone) + '</span>' : '') + (r.payDetails ? ' · ' + esc(r.payDetails) : '') + '</div>') +
+      '</div><div class="a num">' + money(r.amount) + '</div><div class="acts">' + acts + '</div></div>';
+  }
+
+  /* ---------- dues ---------- */
+  function vDues() {
+    var list = D.payments.slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+    var f = filt.d, q = filt.q.trim();
+    var conf = list.filter(function (p) { return p.status === 'confirmed'; });
+    var sum = conf.reduce(function (a, p) { return a + (+p.amount || 0); }, 0), pend = list.filter(function (p) { return p.status === 'pending'; });
+    var byTier = {}; conf.forEach(function (p) { var k = (p.track === 'avrech' ? 'אברכים · ' : '') + p.tier; byTier[k] = byTier[k] || [0, 0]; byTier[k][0]++; byTier[k][1] += +p.amount || 0; });
+    var shown = list.filter(function (p) { return (f === 'all' || p.status === f) && (!q || String(p.family).indexOf(q) >= 0); });
+    mark(shown);
+    var tiers = (D.settings.dues.tiers || []);
+    $('#main').innerHTML = top('דמי קהילה', 'תשלומים שחברי הקהילה דיווחו', '<button class="btn" data-act="csv-d">הורדה לאקסל</button><button class="btn" data-act="reload">רענון</button>') +
+      '<div class="kpis">' + kpi('נגבה ואושר', money(sum), conf.length + ' תשלומים') + kpi('ממתינים לאישורך', String(pend.length), money(pend.reduce(function (a, p) { return a + (+p.amount || 0); }, 0)), '', pend.length ? 'warn' : '') +
+      '<div class="card kpi"><div class="l">לפי מדרגה (מאושרים)</div><div class="s" style="font-size:14px;color:var(--ink);margin-top:4px">' + (Object.keys(byTier).map(function (k) { return esc(k) + ': ' + byTier[k][0] + ' · ' + money(byTier[k][1]); }).join('<br>') || '—') + '</div></div></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><div class="chips">' + [['pending', 'ממתינים'], ['confirmed', 'אושרו'], ['rejected', 'נדחו'], ['all', 'הכול']].map(function (c) { var n = c[0] === 'all' ? list.length : list.filter(function (p) { return p.status === c[0]; }).length; return '<button class="chip" data-fd="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + ' · ' + n + '</button>'; }).join('') + '</div><input class="in" style="max-width:240px" placeholder="חיפוש משפחה" id="q" value="' + esc(q) + '"></div>' +
+      (shown.length ? '<div class="items">' + shown.map(payItem).join('') + '</div>' : '<div class="empty">' + (f === 'pending' ? 'אין תשלומים שמחכים לאישור.' : 'אין כאן כלום כרגע.') + '</div>') +
+      '<details class="card"><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">רישום ידני של תשלום (למשל מזומן)</summary><form id="man" class="form" style="margin-top:12px"><div class="row2">' +
+      '<label class="fl">שם המשפחה<input class="in" id="m-fam" required></label>' +
+      '<label class="fl">מדרגה<select class="in" id="m-tier">' + tiers.map(function (t, i) { return '<option value="' + i + '">' + esc(t.label) + ' · ' + money(t.amount) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fl">מסלול<select class="in" id="m-track"><option value="regular">רגיל</option><option value="avrech">אברכים</option></select></label>' +
+      '<label class="fl">סכום ששולם<input class="in num" id="m-amt" inputmode="decimal"></label>' +
+      '<label class="fl">אמצעי<select class="in" id="m-meth"><option value="cash">מזומן</option><option value="paybox">פייבוקס</option><option value="bank">העברה בנקאית</option><option value="other">אחר</option></select></label>' +
+      '</div><div><button class="btn pri" type="submit">רישום כתשלום מאושר</button></div></form></details>';
+    var qi = $('#q'); qi.addEventListener('input', function () { filt.q = qi.value; var p = qi.selectionStart; vDues(); var n = $('#q'); n.focus(); n.setSelectionRange(p, p); });
+    var fill = function () { var t = tiers[+$('#m-tier').value]; if (!t) return; var a = +t.amount || 0; if ($('#m-track').value === 'avrech') a = Math.round(a * (100 - (+D.settings.dues.avrech.discount || 0)) / 100); $('#m-amt').value = a; };
+    $('#m-tier').addEventListener('change', fill); $('#m-track').addEventListener('change', fill); fill();
+    $('#man').addEventListener('submit', function (e) {
+      e.preventDefault(); var t = tiers[+$('#m-tier').value] || {};
+      var data = { family: $('#m-fam').value.trim(), tier: t.label || '', track: $('#m-track').value, amount: +$('#m-amt').value, method: $('#m-meth').value, note: 'נרשם ידנית' };
+      if (!data.family || !(data.amount > 0)) { K.toast('חסר שם משפחה או סכום'); return; }
+      call({ op: 'addPayment', data: data }).then(function () { K.toast('התשלום נרשם'); return load(false); }).then(function () { filt.d = 'confirmed'; vDues(); }).catch(function (err) { K.toast(err.message); });
+    });
+  }
+  function payItem(p) {
+    var acts = '';
+    if (p.fileId) acts += '<button class="btn sm" data-file="' + esc(p.fileId) + '" data-ft="' + esc(p.fileType) + '">צילום מסך</button>';
+    if (p.status === 'pending') acts += '<button class="btn sm ok" data-ps="' + esc(p.id) + '|confirmed">הכסף התקבל</button><button class="btn sm no" data-ps="' + esc(p.id) + '|rejected">לא התקבל</button>';
+    else acts += '<button class="btn sm" data-ps="' + esc(p.id) + '|pending">החזרה ל"ממתין"</button>';
+    if (p.phone) acts += '<a class="btn sm" href="' + K.wa(p.phone) + '" target="_blank" rel="noopener">וואטסאפ</a>';
+    return '<div class="item' + (p._new ? ' new-one' : '') + '"><div><div class="t">משפחת ' + esc(p.family) + ' <span class="st ' + esc(p.status) + '">' + (ST[p.status] || '') + '</span></div>' +
+      '<div class="m">' + [(p.track === 'avrech' ? 'אברכים · ' : '') + esc(p.tier), esc(PAY[p.method] || p.method), 'דווח ' + K.date(p.createdAt), p.note && esc(p.note)].filter(Boolean).join(' · ') + '</div></div>' +
+      '<div class="a num">' + money(p.amount) + '</div><div class="acts">' + acts + '</div></div>';
+  }
+
+  /* ---------- categories ---------- */
+  var cats = null;
+  function vCats() {
+    cats = D.cats.map(function (c) { return { id: c.id, name: c.name, budget: c.budget, visible: c.visible }; });
+    drawCats();
+  }
+  function drawCats() {
+    var used = {}; D.refunds.forEach(function (r) { used[r.catId] = (used[r.catId] || 0) + (isSpent(r) ? +r.amount || 0 : 0); });
+    var total = cats.reduce(function (a, c) { return a + (+c.budget || 0); }, 0);
+    $('#main').innerHTML = top('קטגוריות ותקציב', 'סה״כ תקציב שנתי: <b class="num">' + money(total) + '</b>') +
+      '<section class="card"><p style="margin:0 0 8px;color:var(--muted)">הסדר כאן הוא הסדר שהחברים רואים בטופס. קטגוריה שלא מסומנת "מוצג לחברים" נשארת בתקציב ובדוחות, אבל לא מופיעה בטופס.</p>' +
+      cats.map(function (c, i) {
+        var hasUse = D.refunds.some(function (r) { return r.catId === c.id; });
+        return '<div class="catrow"><span class="pos num">' + (i + 1) + '</span><input class="in" data-cn="' + i + '" value="' + esc(c.name) + '" aria-label="שם קטגוריה"><input class="in num" data-cb="' + i + '" inputmode="numeric" value="' + esc(c.budget || '') + '" placeholder="תקציב ₪" aria-label="תקציב שנתי">' +
+          '<div class="more" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap"><input type="checkbox" data-cv="' + i + '"' + (c.visible ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--ink)">מוצג לחברים</label>' +
+          '<button class="btn sm" data-cu="' + i + '" aria-label="למעלה"' + (i ? '' : ' disabled') + '>↑</button><button class="btn sm" data-cd="' + i + '" aria-label="למטה"' + (i < cats.length - 1 ? '' : ' disabled') + '>↓</button>' +
+          (hasUse ? '' : '<button class="btn sm no" data-cx="' + i + '">מחיקה</button>') + '</div>' +
+          '<span style="grid-column:2/-1;font-size:13px;color:var(--muted)">נוצל ' + money(used[c.id] || 0) + '</span></div>';
+      }).join('') +
+      '<form id="addc" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><input class="in" id="nc" placeholder="קטגוריה חדשה" style="flex:2 1 200px"><input class="in num" id="nb" placeholder="תקציב ₪" inputmode="numeric" style="flex:1 1 110px"><button class="btn" type="submit">+ הוספה</button></form></section>' +
+      '<div class="savebar"><span id="cstat" style="color:var(--muted)">' + (dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור') + '</span><button class="btn pri" data-act="save-cats">שמירה</button></div>';
+    $('#addc').addEventListener('submit', function (e) { e.preventDefault(); var n = $('#nc').value.trim(); if (!n) return; cats.push({ id: '', name: n, budget: +$('#nb').value || 0, visible: true }); dirty = true; drawCats(); });
+  }
+  document.addEventListener('input', function (e) {
+    var d = e.target.dataset; if (!cats || view !== 'cats') return;
+    if (d.cn != null) { cats[+d.cn].name = e.target.value; dirty = true; $('#cstat').textContent = 'יש שינויים שלא נשמרו'; }
+    if (d.cb != null) { cats[+d.cb].budget = +e.target.value.replace(/[^\d.]/g, '') || 0; dirty = true; $('#cstat').textContent = 'יש שינויים שלא נשמרו'; }
+  });
+  document.addEventListener('change', function (e) { var d = e.target.dataset; if (view === 'cats' && d.cv != null) { cats[+d.cv].visible = e.target.checked; dirty = true; $('#cstat').textContent = 'יש שינויים שלא נשמרו'; } });
+
+  /* ---------- settings ---------- */
+  var S = null;
+  function vSettings() { S = JSON.parse(JSON.stringify(D.settings)); drawSettings(); }
+  function drawSettings() {
+    var d = S.dues, r = S.refund, m = d.methods;
+    var base = location.href.replace(/admin\.html.*$/, '');
+    var links = [['תשלום דמי קהילה', base + 'dues.html'], ['דיווח הוצאה והחזר כספי', base + 'refund.html']];
+    var disc = +d.avrech.discount || 0;
+    $('#main').innerHTML = top('הגדרת הטפסים', 'מה שתשני כאן, החברים יראו בטופס מיד אחרי השמירה.') +
+      '<section class="card"><h2>קישורים לשליחה בקבוצה</h2>' + links.map(function (l) { return '<div class="linkrow"><span><b>' + l[0] + '</b><br><code dir="ltr">' + esc(l[1]) + '</code></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-copy="' + esc(l[1]) + '">העתקה</button><a class="btn sm" href="' + esc(l[1]) + '" target="_blank" rel="noopener">פתיחה</a><a class="btn sm" href="https://wa.me/?text=' + encodeURIComponent(l[0] + ': ' + l[1]) + '" target="_blank" rel="noopener">שליחה בוואטסאפ</a></span></div>'; }).join('') + '</section>' +
+      '<section class="card form"><h2>כללי</h2><div class="row2">' + inp('שם הקהילה (מופיע בראש הטפסים)', 'org', S.org) + inp('שם הרכזת', 'coordinator', S.coordinator) + inp('וואטסאפ של הרכזת', 'coordinatorWhatsapp', S.coordinatorWhatsapp, 'לכפתור "שאלה לרכזת" בטפסים. ריק = בלי כפתור', 'ltr') + '</div></section>' +
+      '<section class="card form"><h2>דמי קהילה</h2><div class="row2">' + inp('כותרת הטופס', 'dues.title', d.title) + inp('הערה מתחת למדרגות', 'dues.tierNote', d.tierNote, 'למשל: ילדים מתחת לגיל 18') + '</div>' +
+      area('הודעה מהרכזת בראש הטופס (לא חובה)', 'dues.notice', d.notice) +
+      '<div><b>מדרגות לפי גודל משפחה</b>' + d.tiers.map(function (t, i) { return '<div class="tierrow" style="margin-top:8px"><label class="fl">מדרגה ' + (i + 1) + '<input class="in" data-tl="' + i + '" value="' + esc(t.label) + '"></label><label class="fl">מחיר ₪<input class="in num" data-ta="' + i + '" inputmode="numeric" value="' + esc(t.amount) + '"></label><button class="btn sm no" data-tx="' + i + '" aria-label="הסרת מדרגה">הסרה</button></div>'; }).join('') +
+      '<button class="btn sm" style="margin-top:10px" data-act="add-tier">+ הוספת מדרגה</button></div>' +
+      '<div class="switch"><span><b>מסלול אברכים</b><br><small style="color:var(--muted)">החברים בוחרים "רגיל" או "אברכים", והמחיר מתעדכן לבד</small></span><input type="checkbox" data-k="dues.avrech.enabled"' + (d.avrech.enabled ? ' checked' : '') + ' aria-label="מסלול אברכים"></div>' +
+      (d.avrech.enabled ? '<div class="row2">' + inp('אחוז הנחה לאברכים', 'dues.avrech.discount', d.avrech.discount, '', 'ltr', 'num') + inp('שם המסלול', 'dues.avrech.label', d.avrech.label) + '</div>' : '') +
+      '<div class="sees"><b>החברים יראו:</b><br>' + d.tiers.map(function (t) { return esc(t.label) + ' · ' + money(t.amount) + (d.avrech.enabled ? ' (אברכים ' + money(Math.round((+t.amount || 0) * (100 - disc) / 100)) + ')' : ''); }).join('<br>') + '</div>' +
+      area('טקסט למשפחה שיש לה קושי בתשלום', 'dues.hardship', d.hardship, 'ריק = "משפחה שיש לה קושי בתשלום, או שאלות, אפשר לפנות ל' + (S.coordinator || 'רכזת') + '."') +
+      '<h3 style="margin:8px 0 0">אמצעי תשלום</h3>' +
+      '<div class="switch"><b>פייבוקס</b><input type="checkbox" data-k="dues.methods.paybox.enabled"' + (m.paybox.enabled ? ' checked' : '') + ' aria-label="פייבוקס"></div>' +
+      (m.paybox.enabled ? '<div class="row2">' + inp('מספר טלפון לפייבוקס', 'dues.methods.paybox.phone', m.paybox.phone, '', 'ltr') + inp('קישור לקבוצת פייבוקס (לא חובה)', 'dues.methods.paybox.link', m.paybox.link, 'מתחיל ב-https://', 'ltr') + '</div>' + inp('הערה לפייבוקס', 'dues.methods.paybox.note', m.paybox.note, 'למשל: יש לשלוח הודעה עם שם המשפחה') : '') +
+      '<div class="switch"><b>העברה בנקאית</b><input type="checkbox" data-k="dues.methods.bank.enabled"' + (m.bank.enabled ? ' checked' : '') + ' aria-label="העברה בנקאית"></div>' +
+      (m.bank.enabled ? '<div class="row2">' + inp('בנק', 'dues.methods.bank.bank', m.bank.bank) + inp('סניף', 'dues.methods.bank.branch', m.bank.branch, '', 'ltr') + inp('מספר חשבון', 'dues.methods.bank.account', m.bank.account, '', 'ltr') + inp('על שם', 'dues.methods.bank.owner', m.bank.owner) + '</div>' + inp('הערה להעברה', 'dues.methods.bank.note', m.bank.note) : '') +
+      '<div class="row2"><label class="fl">צילום מסך של התשלום<select class="in" data-k="dues.screenshot">' + opt(d.screenshot, [['hide', 'לא לבקש'], ['opt', 'רשות'], ['req', 'חובה']]) + '</select></label></div></section>' +
+      '<section class="card form"><h2>טופס דיווח הוצאה והחזר</h2><div class="row2">' + inp('כותרת הטופס', 'refund.title', r.title) + inp('על שם מי החשבונית', 'refund.invoiceName', r.invoiceName, 'מופיע לחברים: "חשבונית מס על שם…"') + '</div>' +
+      area('הסבר קצר בראש הטופס (לא חובה)', 'refund.intro', r.intro) +
+      '<div class="row2"><label class="fl">חשבונית<select class="in" data-k="refund.receipt">' + opt(r.receipt, [['req', 'חובה'], ['opt', 'רשות'], ['hide', 'לא לבקש']]) + '</select></label></div>' +
+      '<b>איך אפשר לקבל החזר</b>' + [['bit', 'ביט'], ['paybox', 'פייבוקס'], ['bank', 'העברה בנקאית']].map(function (x) { return '<div class="switch"><span>' + x[1] + '</span><input type="checkbox" data-k="refund.payMethods.' + x[0] + '"' + (r.payMethods[x[0]] !== false ? ' checked' : '') + ' aria-label="' + x[1] + '"></div>'; }).join('') +
+      '<div class="switch"><span><b>אפשרות "אחר"</b><br><small style="color:var(--muted)">בחירה ב"אחר" פותחת לחבר שדה טקסט חופשי</small></span><input type="checkbox" data-k="refund.other"' + (r.other !== false ? ' checked' : '') + ' aria-label="אפשרות אחר"></div>' +
+      '<p style="margin:0;color:var(--muted)">את רשימת הקטגוריות עורכים בעמוד <button class="btn sm" data-goto="cats">קטגוריות ותקציב</button></p></section>' +
+      '<div class="savebar"><span id="sstat" style="color:var(--muted)">' + (dirty ? 'יש שינויים שלא נשמרו' : 'הכול שמור') + '</span><button class="btn pri" data-act="save-settings">שמירה</button></div>';
+  }
+  function inp(label, k, v, hint, dir, cls) { return '<label class="fl">' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '<input class="in ' + (cls || '') + '" data-k="' + k + '" value="' + esc(v == null ? '' : v) + '"' + (dir ? ' dir="' + dir + '"' : '') + '></label>'; }
+  function area(label, k, v, hint) { return '<label class="fl">' + esc(label) + (hint ? '<small>' + esc(hint) + '</small>' : '') + '<textarea class="in" data-k="' + k + '">' + esc(v || '') + '</textarea></label>'; }
+  function opt(cur, list) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join(''); }
+  function setK(k, v) { var p = k.split('.'), o = S; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+  document.addEventListener('input', function (e) {
+    if (view !== 'settings' || !S) return; var t = e.target, d = t.dataset;
+    if (d.k && t.type !== 'checkbox') { setK(d.k, /discount$/.test(d.k) ? (+t.value || 0) : t.value); markS(); }
+    if (d.tl != null) { S.dues.tiers[+d.tl].label = t.value; markS(); }
+    if (d.ta != null) { S.dues.tiers[+d.ta].amount = +t.value.replace(/[^\d.]/g, '') || 0; markS(); }
+  });
+  document.addEventListener('change', function (e) {
+    if (view !== 'settings' || !S) return; var t = e.target;
+    if (t.dataset.k && t.type === 'checkbox') { setK(t.dataset.k, t.checked); markS(); drawSettings(); }
+    else if (t.dataset.k && t.tagName === 'SELECT') { setK(t.dataset.k, t.value); markS(); }
+    else if (t.dataset.ta != null || t.dataset.k === 'dues.avrech.discount') drawSettings();
+  });
+  function markS() { dirty = true; var s = $('#sstat'); if (s) s.textContent = 'יש שינויים שלא נשמרו'; }
+
+  /* ---------- actions ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !D) return; var d = b.dataset;
+    if (d.act === 'reload') { load(false).then(function () { K.toast('עודכן'); }); }
+    if (d.fr) { filt.r = d.fr; filt.q = ''; vRefunds(); }
+    if (d.fd) { filt.d = d.fd; filt.q = ''; vDues(); }
+    if (d.goto) { if (dirty && !confirmLeave()) return; go(d.goto); }
+    if (d.copy != null) K.copy(d.copy, b);
+    if (d.rs) setStatus('refunds', 'setRefund', d.rs, vRefunds);
+    if (d.ps) setStatus('payments', 'setPayment', d.ps, vDues);
+    if (d.file) showFile(d.file, d.ft);
+    if (d.act === 'csv-r') csv('בקשות-החזר', D.refunds, [['createdAt', 'נשלח'], ['kind', 'סוג'], ['name', 'שם'], ['phone', 'טלפון'], ['catName', 'קטגוריה'], ['other', 'פירוט אחר'], ['desc', 'תיאור'], ['date', 'תאריך'], ['amount', 'סכום'], ['payMethod', 'אמצעי החזר'], ['payDetails', 'פרטי חשבון'], ['status', 'סטטוס']]);
+    if (d.act === 'csv-d') csv('דמי-קהילה', D.payments, [['createdAt', 'דווח'], ['family', 'משפחה'], ['phone', 'טלפון'], ['track', 'מסלול'], ['tier', 'מדרגה'], ['amount', 'סכום'], ['method', 'אמצעי'], ['status', 'סטטוס'], ['note', 'הערה']]);
+    if (view === 'cats') {
+      if (d.cu != null) { var i = +d.cu; cats.splice(i - 1, 0, cats.splice(i, 1)[0]); dirty = true; drawCats(); }
+      if (d.cd != null) { var j = +d.cd; cats.splice(j + 1, 0, cats.splice(j, 1)[0]); dirty = true; drawCats(); }
+      if (d.cx != null) { cats.splice(+d.cx, 1); dirty = true; drawCats(); }
+      if (d.act === 'save-cats') { b.disabled = true; call({ op: 'saveCats', cats: cats }).then(function (r) { D.cats = r.cats; dirty = false; K.toast('הקטגוריות נשמרו'); vCats(); }).catch(function (err) { K.toast('השמירה נכשלה: ' + err.message); b.disabled = false; }); }
+    }
+    if (view === 'settings') {
+      if (d.act === 'add-tier') { S.dues.tiers.push({ label: '', amount: 0 }); markS(); drawSettings(); }
+      if (d.tx != null) { S.dues.tiers.splice(+d.tx, 1); markS(); drawSettings(); }
+      if (d.act === 'save-settings') {
+        if (S.dues.methods.paybox.link && !/^https:\/\//.test(S.dues.methods.paybox.link)) { K.toast('קישור הפייבוקס צריך להתחיל ב-https://'); return; }
+        S.dues.tiers = S.dues.tiers.filter(function (t) { return String(t.label).trim(); });
+        b.disabled = true; call({ op: 'saveSettings', settings: S }).then(function (r) { D.settings = r.settings; dirty = false; $('#org').textContent = D.settings.org; K.toast('נשמר. החברים כבר רואים את השינוי.'); vSettings(); }).catch(function (err) { K.toast('השמירה נכשלה: ' + err.message); b.disabled = false; });
+      }
+    }
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function setStatus(coll, op, spec, redraw) {
+    var p = spec.split('|'), id = p[0], st = p[1], it = D[coll].filter(function (x) { return x.id === id; })[0]; if (!it) return;
+    var old = it.status; it.status = st; counts(); redraw();
+    call({ op: op, id: id, status: st }).then(function () { K.toast({ approved: 'אושר', paid: 'סומן שהכסף הועבר', rejected: 'נדחה', confirmed: 'התשלום אושר', 'new': 'הוחזר ל"חדש"', pending: 'הוחזר ל"ממתין"' }[st] || 'עודכן'); })
+      .catch(function (err) { it.status = old; counts(); redraw(); K.toast('לא נשמר: ' + err.message); });
+  }
+
+  function showFile(id, type) {
+    var box = $('#modal-box'); $('#modal').hidden = false; box.innerHTML = '<p>טוענים את הקובץ…</p>';
+    if (K.demo) { box.innerHTML = '<p>בהדגמה אין קבצים אמיתיים.</p><button class="btn" data-close>סגירה</button>'; return; }
+    call({ op: 'file', fileId: id }).then(function (r) {
+      var bin = atob(r.b64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([u8], { type: r.type }));
+      box.innerHTML = (/pdf/.test(r.type) ? '<iframe src="' + url + '" title="חשבונית"></iframe>' : '<img alt="חשבונית" src="' + url + '">') +
+        '<div style="display:flex;gap:8px;justify-content:space-between"><a class="btn" href="' + url + '" download="kabala' + (/pdf/.test(r.type) ? '.pdf' : '.jpg') + '">הורדה</a><button class="btn pri" data-close>סגירה</button></div>';
+    }).catch(function (err) { box.innerHTML = '<p>לא הצלחנו לפתוח: ' + esc(err.message) + '</p><button class="btn" data-close>סגירה</button>'; });
+  }
+  $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal' || e.target.closest('[data-close]')) $('#modal').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#modal').hidden = true; });
+
+  function csv(name, rows, cols) {
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [cols.map(function (c) { return c[1]; }).join(',')].concat(rows.map(function (r) { return cols.map(function (c) { var v = r[c[0]]; if (c[0] === 'createdAt') v = K.date(v); if (c[0] === 'status') v = ST[v] || v; if (c[0] === 'method' || c[0] === 'payMethod') v = PAY[v] || v; if (c[0] === 'kind') v = v === 'deposit' ? 'הפקדה' : 'החזר'; if (c[0] === 'track') v = v === 'avrech' ? 'אברכים' : 'רגיל'; return q(v); }).join(','); }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = name + '-' + K.today().replace(/\//g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function demoData() {
+    var s = { org: 'הקהילה (הדגמה)', coordinator: 'הרכזת', coordinatorWhatsapp: '', dues: { title: 'דמי קהילה', notice: '', tierNote: 'ילדים מתחת לגיל 18', tiers: [{ label: 'זוג, או זוג עם ילד אחד', amount: 150 }, { label: 'זוג עם 2 ילדים', amount: 280 }, { label: 'זוג עם 3 ילדים', amount: 540 }, { label: 'זוג עם 4 ילדים ומעלה', amount: 700 }], avrech: { enabled: true, discount: 20, label: 'אברכים' }, hardship: '', methods: { paybox: { enabled: true, phone: '', link: '', note: '' }, bank: { enabled: true, bank: '', branch: '', account: '', owner: '', note: '' } }, screenshot: 'opt' }, refund: { title: 'דיווח הוצאה והחזר כספי', invoiceName: '', intro: '', receipt: 'req', payMethods: { bit: true, paybox: true, bank: true }, other: true } };
+    return { settings: s, cats: [{ id: 'c1', name: 'אירועי קהילה', budget: 15000, visible: true }, { id: 'c2', name: 'נשים', budget: 21000, visible: true }], refunds: [{ id: 'r1', createdAt: new Date().toISOString(), kind: 'refund', catId: 'c1', catName: 'אירועי קהילה', amount: 320, desc: 'כיבוד', date: K.today(), name: 'דוגמה', phone: '050-000-0000', payMethod: 'bit', status: 'new' }], payments: [{ id: 'p1', createdAt: new Date().toISOString(), family: 'דוגמה', tier: 'זוג עם 2 ילדים', track: 'regular', amount: 280, method: 'paybox', status: 'pending' }] };
+  }
+})();
+</script>
+</body>
+</html>
