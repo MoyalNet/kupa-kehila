@@ -64,10 +64,14 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const body = JSON.parse(e.postData.contents || '{}');
-    if (body.a === 'refund') { lock.waitLock(20000); return out_({ ok: true, id: addRefund_(body.data || {}) }); }
-    if (body.a === 'payment') { lock.waitLock(20000); return out_({ ok: true, id: addPayment_(body.data || {}) }); }
+    if (body.a === 'refund' || body.a === 'payment') {
+      if (!allow_('sub', 60, 600)) return out_({ ok: false, error: 'busy' });
+      lock.waitLock(20000);
+      return out_({ ok: true, id: body.a === 'refund' ? addRefund_(body.data || {}) : addPayment_(body.data || {}) });
+    }
     if (body.a === 'admin') {
-      if (!body.key || body.key !== ADMIN_KEY) return out_({ ok: false, error: 'auth' });
+      if (count_('authfail') >= 20) return out_({ ok: false, error: 'locked' });
+      if (!body.key || String(body.key) !== ADMIN_KEY) { allow_('authfail', 1e9, 900); return out_({ ok: false, error: 'auth' }); }
       lock.waitLock(20000);
       return out_(admin_(body));
     }
@@ -75,6 +79,15 @@ function doPost(e) {
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   } finally { try { lock.releaseLock(); } catch (x) {} }
+}
+
+// Simple counters in CacheService (shared, no per-IP data in Apps Script).
+function count_(k) { return Number(CacheService.getScriptCache().get('rl_' + k) || 0); }
+function allow_(k, max, sec) {
+  const c = CacheService.getScriptCache(), n = Number(c.get('rl_' + k) || 0);
+  if (n >= max) return false;
+  c.put('rl_' + k, String(n + 1), sec);
+  return true;
 }
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -229,8 +242,8 @@ function admin_(b) {
     if (list.length) sh.getRange(2, 1, list.length, SHEETS.cats.cols.length).setValues(list);
     return { ok: true, cats: cats_() };
   }
-  if (op === 'setRefund') { update_('refunds', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
-  if (op === 'setPayment') { update_('payments', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
+  if (op === 'setRefund') { if (['new', 'approved', 'paid', 'rejected'].indexOf(b.status) < 0) return { ok: false, error: 'status' }; update_('refunds', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
+  if (op === 'setPayment') { if (['pending', 'confirmed', 'rejected'].indexOf(b.status) < 0) return { ok: false, error: 'status' }; update_('payments', b.id, { status: b.status, adminNote: clean_(b.note || '', 200), updatedAt: new Date() }); return { ok: true }; }
   if (op === 'addPayment') { const id = addPayment_(b.data || {}); update_('payments', id, { status: 'confirmed' }); return { ok: true, id: id }; }
   if (op === 'delete') {
     const coll = b.coll === 'payments' ? 'payments' : 'refunds';
@@ -241,7 +254,10 @@ function admin_(b) {
     return { ok: true };
   }
   if (op === 'file') {
-    const f = DriveApp.getFileById(String(b.fileId));
+    const fid = String(b.fileId || '');
+    const known = rows_('refunds').concat(rows_('payments')).some(function (x) { return fid && String(x.fileId) === fid; });
+    if (!known) return { ok: false, error: 'not found' };
+    const f = DriveApp.getFileById(fid);
     return { ok: true, type: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
   return { ok: false, error: 'unknown op' };

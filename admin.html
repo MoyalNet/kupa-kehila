@@ -153,7 +153,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
   var ST = { 'new': 'חדש', approved: 'אושר · להחזיר', paid: 'הוחזר', rejected: 'נדחה', pending: 'ממתין לאישור', confirmed: 'אושר', };
   var PAY = { bit: 'ביט', paybox: 'פייבוקס', bank: 'העברה בנקאית', cash: 'מזומן', other: 'אחר' };
 
-  function call(body) { body.a = 'admin'; body.key = key; return K.post(body).then(function (r) { if (!r || !r.ok) throw new Error(r && r.error === 'auth' ? 'auth' : ((r && r.error) || 'שגיאה')); return r; }); }
+  function call(body) { body.a = 'admin'; body.key = key; return K.post(body).then(function (r) { if (!r || !r.ok) throw new Error(r && (r.error === 'auth' || r.error === 'locked') ? r.error : ((r && r.error) || 'שגיאה')); return r; }); }
 
   if (K.demo) { key = 'demo'; D = demoData(); start(); }
   else if (key) load(true); else showLogin();
@@ -168,7 +168,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
 
   function load(first) {
     return call({ op: 'load' }).then(function (r) { D = r; K.store.set('adminKey', key); start(); stamp(); }).catch(function (err) {
-      if (err.message === 'auth') { K.store.set('adminKey', ''); showLogin(); $('#login-err').hidden = false; throw err; }
+      if (err.message === 'auth' || err.message === 'locked') { K.store.set('adminKey', ''); showLogin(); $('#login-err').hidden = false; if (err.message === 'locked') $('#login-err').textContent = 'היו יותר מדי ניסיונות כניסה שגויים, אז הכניסה נעולה לרבע שעה. נסי שוב אחר כך.'; throw err; }
       if (first && !D) { $('#main').innerHTML = '<div class="empty">לא הצלחנו לטעון את הנתונים. בדקי את החיבור ורענני.</div>'; $('#app').hidden = false; $('#login').hidden = true; }
       else K.toast('לא הצלחנו לרענן. ננסה שוב בעוד דקה.');
     });
@@ -455,7 +455,7 @@ main{flex:1;padding:26px 32px 60px;display:grid;gap:20px;align-content:start}
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#modal').hidden = true; });
 
   function csv(name, rows, cols) {
-    var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var lines = [cols.map(function (c) { return c[1]; }).join(',')].concat(rows.map(function (r) { return cols.map(function (c) { var v = r[c[0]]; if (c[0] === 'createdAt') v = K.date(v); if (c[0] === 'status') v = ST[v] || v; if (c[0] === 'method' || c[0] === 'payMethod') v = PAY[v] || v; if (c[0] === 'kind') v = v === 'deposit' ? 'הפקדה' : 'החזר'; if (c[0] === 'track') v = v === 'avrech' ? 'אברכים' : 'רגיל'; return q(v); }).join(','); }));
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = name + '-' + K.today().replace(/\//g, '-') + '.csv'; document.body.appendChild(a); a.click(); a.remove();

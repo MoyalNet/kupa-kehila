@@ -42,11 +42,11 @@
   K.get = function (params) {
     if (K.demo) return Promise.resolve(K.demoGet(params));
     var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
-    return fetch(API + '?' + q, { redirect: 'follow' }).then(function (r) { return r.json(); });
+    return fetch(API + '?' + q, { redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (r && r.error === 'busy') throw new Error('יש עומס רגעי. נסו שוב בעוד כמה דקות.'); return r; });
   };
   K.post = function (body) {
     if (K.demo) return new Promise(function (res) { setTimeout(function () { res(K.demoPost(body)); }, 700); });
-    return fetch(API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' }).then(function (r) { return r.json(); });
+    return fetch(API, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (r && r.error === 'busy') throw new Error('יש עומס רגעי. נסו שוב בעוד כמה דקות.'); return r; });
   };
 
   /* ---- config with local cache (opens instantly, then refreshes) ---- */
