@@ -43,7 +43,7 @@ button,input,select{font:inherit;color:inherit}
 .appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;border-bottom:1.5px solid var(--ink)}
 .appbar .who{font-weight:700;font-size:16px;line-height:1.25}
 .appbar .who small{display:block;font-weight:400;color:var(--muted);font-size:15px}
-.emblem{width:40px;height:40px;flex:none}
+.emblem{width:48px;height:auto;flex:none}
 .coil{fill:none;stroke:var(--blue);stroke-width:2.2;stroke-linecap:round}
 .coil-stitch{fill:none;stroke:var(--ink);stroke-width:1;opacity:.55}
 .coil-you{fill:none;stroke:var(--red);stroke-width:4.4;stroke-linecap:round;mix-blend-mode:multiply;transform:translate(1.5px,1px)}
