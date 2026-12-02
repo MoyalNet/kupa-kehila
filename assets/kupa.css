@@ -288,3 +288,16 @@ body{background:var(--table)}
 .hard{margin:14px 0 0;font-size:15px;color:var(--muted)}
 .hard a{color:var(--blue);font-weight:700}
 textarea{font:inherit;font-size:17px;width:100%;min-height:84px;border:0;background:transparent;color:var(--ink);resize:vertical}
+
+/* credit – MoyalNet */
+.credit-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:28px auto 22px;padding:0 16px}
+.credit{display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'Alef',sans-serif;color:var(--muted,#4D5675);text-decoration:none;border:1px solid rgba(30,42,85,.16);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.35);opacity:.85;transition:opacity .2s,border-color .2s,background .2s}
+.credit:hover{opacity:1;border-color:rgba(30,42,85,.4);background:rgba(255,255,255,.7)}
+.credit svg{flex:none}
+.credit b{font-family:'Miriam Libre',sans-serif;font-weight:700;color:var(--ink,#1E2A55);direction:ltr}
+.credit-side{position:fixed;z-index:40;right:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:700 11.5px 'Alef',sans-serif;letter-spacing:.06em;color:var(--muted,#4D5675);background:rgba(243,239,230,.9);border:1px solid rgba(30,42,85,.16);border-left:0;border-radius:0 12px 12px 0;padding:12px 6px;text-decoration:none;opacity:.7;transition:opacity .2s}
+.credit-side:hover{opacity:1}
+.credit-side b{direction:ltr;font-family:'Miriam Libre',sans-serif;color:var(--ink,#1E2A55)}
+@media (max-width:900px){.credit-side{display:none}}
+.credit{white-space:nowrap}
+@media (max-width:420px){.credit .cr-l{display:none}.credit{font-size:12px;padding:6px 10px}}

@@ -17,6 +17,20 @@ a.row b{font:700 19px "Miriam Libre",Alef,serif}a.row span{color:var(--muted);fo
 a.row i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--red)}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .small{margin-top:30px;font-size:14px;color:var(--muted)}.small a{color:var(--blue)}
+
+/* credit – MoyalNet */
+.credit-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:28px auto 22px;padding:0 16px}
+.credit{display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'Alef',sans-serif;color:var(--muted,#4D5675);text-decoration:none;border:1px solid rgba(30,42,85,.16);border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.35);opacity:.85;transition:opacity .2s,border-color .2s,background .2s}
+.credit:hover{opacity:1;border-color:rgba(30,42,85,.4);background:rgba(255,255,255,.7)}
+.credit svg{flex:none}
+.credit b{font-family:'Miriam Libre',sans-serif;font-weight:700;color:var(--ink,#1E2A55);direction:ltr}
+.credit-side{position:fixed;z-index:40;right:0;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:700 11.5px 'Alef',sans-serif;letter-spacing:.06em;color:var(--muted,#4D5675);background:rgba(243,239,230,.9);border:1px solid rgba(30,42,85,.16);border-left:0;border-radius:0 12px 12px 0;padding:12px 6px;text-decoration:none;opacity:.7;transition:opacity .2s}
+.credit-side:hover{opacity:1}
+.credit-side b{direction:ltr;font-family:'Miriam Libre',sans-serif;color:var(--ink,#1E2A55)}
+@media (max-width:900px){.credit-side{display:none}}
+.credit{white-space:nowrap}
+@media (max-width:420px){.credit .cr-l{display:none}.credit{font-size:12px;padding:6px 10px}}
+
 </style>
 </head>
 <body>
@@ -30,5 +44,10 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <a class="row" href="refund.html"><b>דיווח הוצאה והחזר כספי</b><span>קניתם משהו לקהילה? מצלמים חשבונית ושולחים</span><i aria-hidden="true">←</i></a>
   <p class="small"><a href="admin.html">כניסה לרכזת</a></p>
 </div>
+<footer class="credit-row">
+  <a class="credit" href="https://wa.me/972542543771?text=%D7%94%D7%99%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%A7%D7%95%D7%A4%D7%AA%20%D7%94%D7%A7%D7%94%D7%99%D7%9C%D7%94%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%9B%D7%96%D7%95" target="_blank" rel="noopener"><span class="cr-l">עיצוב ובנייה: </span><b>MoyalNet@</b> · רוצים מערכת כזו? <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#fff" d="M17.3 14.6c-.3-.1-1.7-.8-1.9-.9-.3-.1-.4-.1-.6.1l-.9 1c-.1.2-.3.2-.6.1a7.7 7.7 0 0 1-3.8-3.3c-.3-.5.3-.5.8-1.6.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.6.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4l-.4-.2Z"/></svg> וואטסאפ</a>
+  <a class="credit" href="mailto:netanelm87@gmail.com?subject=%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%9B%D7%9E%D7%95%20%D7%A7%D7%95%D7%A4%D7%AA%20%D7%94%D7%A7%D7%94%D7%99%D7%9C%D7%94%20%E2%80%93%20MoyalNet" aria-label="פנייה במייל ל-MoyalNet"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> מייל</a>
+</footer>
+<a class="credit-side" href="https://wa.me/972542543771?text=%D7%94%D7%99%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%90%D7%AA%20%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%A7%D7%95%D7%A4%D7%AA%20%D7%94%D7%A7%D7%94%D7%99%D7%9C%D7%94%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%9C%20%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%9B%D7%96%D7%95" target="_blank" rel="noopener" title="מערכות ודפי נחיתה בהזמנה – פנייה בוואטסאפ">נבנה ע״י <b>MoyalNet@</b></a>
 </body>
 </html>
