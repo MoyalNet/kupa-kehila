@@ -301,3 +301,16 @@ textarea{font:inherit;font-size:17px;width:100%;min-height:84px;border:0;backgro
 @media (max-width:900px){.credit-side{display:none}}
 .credit{white-space:nowrap}
 @media (max-width:420px){.credit .cr-l{display:none}.credit{font-size:12px;padding:6px 10px}}
+
+/* Paybox button + back-from-app banner */
+.pbx-btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;padding:12px 18px;border-radius:14px;background:var(--ink,#1E2A55);color:var(--paper,#F3EFE6);font:700 19px 'Miriam Libre',sans-serif;text-decoration:none;box-shadow:-5px 5px 0 #B42F26;transition:transform .15s,box-shadow .15s}
+.pbx-btn:active{transform:translate(-3px,3px);box-shadow:-2px 2px 0 #B42F26}
+.pbx-btn .pbx-ic{width:34px;height:34px;flex:none}
+.pbx-btn b{font-weight:700}
+.pbx-t{white-space:nowrap}
+@media (max-width:360px){.pbx-btn{font-size:17px;gap:8px}}
+.back-banner{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--paper,#F3EFE6);color:var(--ink,#1E2A55);border:3px solid var(--ink,#1E2A55);border-radius:16px;box-shadow:-6px 6px 0 #B42F26;padding:14px 16px;font:400 17px 'Alef',sans-serif;line-height:1.45;animation:bb .35s ease-out}
+.back-banner button{display:block;width:100%;margin-top:10px;min-height:50px;border:0;border-radius:12px;background:#B42F26;color:#fff;font:700 18px 'Miriam Libre',sans-serif;cursor:pointer}
+@keyframes bb{from{transform:translateY(30px);opacity:0}}
+.primary.pulse{animation:pl 1.2s ease-in-out 2}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(180,47,38,.25)}}
