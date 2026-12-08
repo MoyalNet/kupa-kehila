@@ -20,39 +20,87 @@
   }
 
   /* ---------- text → fields ---------- */
-  var KEY = /(סה.?\s?[כב]|סך\s*ה?כל|לתשלום|לתשלו|total|amount|שולם|סכום\s*כולל|כולל\s*מע|נטו\s*לתשלום|סה״כ|סה"כ)/i;
+  // דירוג שורות סכום: הגבוה מנצח. שורות "שליליות" (עודף, מזומן שנמסר, מע"מ, הנחה) לעולם לא נבחרות.
+  var RULES = [
+    [/(סה.?\s?[כב].{0,4}לתשלו|נטו\s*לתשלו|לתשלו|total\s*due|amount\s*due|balance\s*due|grand\s*total|to\s*pay)/i, 10],
+    [/(סכום\s*(ה)?(עסקה|חיוב|כולל|לחיוב)|סה.?\s?[כב].{0,3}(כולל|כ\.?\s?מע)|כולל\s*מע|total\s*incl|incl\.?\s*vat)/i, 9],
+    [/(סה.?\s?[כב]|סה״כ|סה"כ|סך\s*ה?כל|^\s*total\b|\btotal\s*[:₪]|\btotal\s*$|\btotal\b)/i, 7],
+    [/(אשראי|כרטיס|ויזה|visa|master\s*card|mastercard|isracard|ישראכרט|אמריקן|amex|diners|דיינרס|credit|ביט\b|bit\b|פייבוקס|paybox|apple\s*pay|google\s*pay|העברה)/i, 5]
+  ];
+  var NEG = /(עודף|change\b|מזומן|cash|התקבל|נתקבל|tender|received|מע.?\s?מ(?!.{0,6}כולל)|vat\b|\btax\b|הנחה|חסכת|חיסכון|discount|saving|ביניים|subtotal|sub\s*total|לפני\s*מע|ללא\s*מע|נקוד|points|יתרה\s*בכרטיס|טיפ|tip\b|פיקדון|deposit)/i;
+  var CASH = /(מזומן|cash|התקבל|נתקבל|tender)/i, CHANGE = /(עודף|change\b)/i;
+  var DATEISH = /\d{1,2}\s?[\/.\-]\s?\d{1,2}\s?[\/.\-]\s?\d{2,4}|\d{1,2}:\d{2}/;
   var SKIP_STORE = /(חשבונית|קבלה|עוסק|ח\.?\s?פ|ע\.?\s?מ|טל|פקס|כתובת|מס[׳']?|תאריך|שעה|קופה|www|http|@|\d{5,})/i;
 
   function numbers(line) {
-    var out = [], re = /(\d{1,3}(?:[,\s]\d{3})+|\d+)(?:[.,](\d{1,2}))?/g, m;
+    var out = [], re = /(\d{1,3}(?:,\d{3})+|\d+)(?:\s?[.,]\s?(\d{1,2}))?(?!\d)/g, m;
+    line = String(line).replace(DATEISH, ' ').replace(/\b0\d{1,2}-?\d{6,7}\b/g, ' '); // בלי תאריכים, שעות וטלפונים
     while ((m = re.exec(line))) {
-      var whole = m[1].replace(/[,\s]/g, ''), dec = m[2] || '';
+      var whole = m[1].replace(/,/g, ''), dec = m[2] || '';
+      if (whole.length > 6) continue; // מספרי עוסק / אסמכתא
       var v = parseFloat(whole + (dec ? '.' + (dec.length === 1 ? dec + '0' : dec) : ''));
-      if (!isNaN(v)) out.push({ v: v, dec: !!dec });
+      if (!isNaN(v) && v > 0 && v < 100000) out.push({ v: v, dec: !!dec });
     }
     return out;
+  }
+  function pick(ns) { // מספר עשרוני עדיף; מבין כמה – האחרון בשורה בעברית הוא לרוב השמאלי = הסכום
+    var d = ns.filter(function (n) { return n.dec; });
+    if (d.length) return d.reduce(function (a, b) { return b.v > a.v ? b : a; }).v;
+    var w = ns.filter(function (n) { return n.v < 10000; });
+    return w.length ? w.reduce(function (a, b) { return b.v > a.v ? b : a; }).v : 0;
+  }
+  function lineNums(lines, i) { // מספרים בשורה, ואם אין – בשורה הבאה כשהיא רק מספר
+    var ns = numbers(lines[i]);
+    if (!ns.length && i + 1 < lines.length && !/[א-תa-z]{2,}/i.test(lines[i + 1])) ns = numbers(lines[i + 1]);
+    return ns;
+  }
+
+  function findAmount(lines) {
+    var cands = [], cash = 0, change = 0;
+    lines.forEach(function (l, i) {
+      if (CHANGE.test(l)) { change = pick(lineNums(lines, i)) || change; return; }
+      if (CASH.test(l)) { cash = Math.max(cash, pick(lineNums(lines, i))); return; }
+      for (var r = 0; r < RULES.length; r++) {
+        if (!RULES[r][0].test(l)) continue;
+        var w = RULES[r][1];
+        if (w < 9 && NEG.test(l)) return; // "סה״כ כולל מע״מ" נשאר; "סה״כ ביניים", "מע״מ" לא
+        var ns = lineNums(lines, i);
+        if (w === 5) ns = ns.filter(function (n) { return n.dec; }); // בשורת אשראי: לא 4 ספרות הכרטיס
+        var v = pick(ns); if (v) cands.push({ v: v, w: w, i: i });
+        return;
+      }
+    });
+    var paid = cash && change && cash > change ? Math.round((cash - change) * 100) / 100 : 0;
+    if (paid) { // מזומן פחות עודף = הסכום ששולם; מאמת או מכריע
+      var match = cands.filter(function (c) { return Math.abs(c.v - paid) < 0.05; });
+      if (match.length || !cands.length) return { v: paid, sure: true };
+    }
+    if (cands.length) {
+      var top = Math.max.apply(null, cands.map(function (c) { return c.w; }));
+      var tops = cands.filter(function (c) { return c.w === top; });
+      // כמה שורות באותה דרגה: הסכום שמופיע הכי הרבה, ואם אין – האחרון בקבלה (הסה"כ בתחתית)
+      var count = {}; tops.forEach(function (c) { count[c.v] = (count[c.v] || 0) + 1; });
+      tops.sort(function (a, b) { return (count[b.v] - count[a.v]) || (b.i - a.i); });
+      // סכום שמופיע גם בשורת אשראי מחזק את הבחירה
+      var card = cands.filter(function (c) { return c.w === 5; }).map(function (c) { return c.v; });
+      var both = tops.filter(function (c) { return card.indexOf(c.v) >= 0; });
+      return { v: (both[0] || tops[0]).v, sure: top >= 7 };
+    }
+    // אין מילת מפתח: המספר העשרוני הגדול שאינו מזומן/עודף/מע"מ
+    var best = 0;
+    lines.forEach(function (l) {
+      if (NEG.test(l) || CASH.test(l) || CHANGE.test(l)) return;
+      numbers(l).forEach(function (n) { if (n.dec && n.v > best && n.v < 50000 && n.v !== cash) best = n.v; });
+    });
+    return { v: best, sure: false };
   }
 
   function parse(text) {
     var raw = String(text || '').replace(/\r/g, '');
     var lines = raw.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
-    var res = { amount: 0, date: '', store: '', text: raw };
-
-    // סכום: קודם שורות עם "סה״כ / לתשלום", אחרת המספר העשרוני הגדול ביותר
-    var best = 0;
-    lines.forEach(function (l, i) {
-      if (!KEY.test(l)) return;
-      var ns = numbers(l).concat(i + 1 < lines.length ? numbers(lines[i + 1]) : []).filter(function (n) { return n.v > 0 && n.v < 100000 && (n.dec || n.v < 10000); });
-      ns.forEach(function (n) { if (n.dec && n.v > best) best = n.v; });
-      if (!best) ns.forEach(function (n) { if (n.v > best && !/\d{1,2}[\/.\-]\d{1,2}/.test(l)) best = n.v; });
-    });
-    if (!best) {
-      lines.forEach(function (l) {
-        if (/\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}/.test(l) || /\d{2}:\d{2}/.test(l)) return;
-        numbers(l).forEach(function (n) { if (n.dec && n.v > best && n.v < 50000) best = n.v; });
-      });
-    }
-    res.amount = Math.round(best * 100) / 100;
+    var res = { amount: 0, sure: false, date: '', store: '', text: raw };
+    var a = findAmount(lines);
+    res.amount = Math.round((a.v || 0) * 100) / 100; res.sure = !!a.sure && res.amount > 0;
 
     // תאריך
     var dm, dre = /(\d{1,2})\s?[\/.\-]\s?(\d{1,2})\s?[\/.\-]\s?(\d{2,4})/g;

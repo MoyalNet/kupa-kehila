@@ -204,7 +204,7 @@
       if (fillAuto('date', r.date)) got.push('תאריך');
       if (fillAuto('desc', r.store)) got.push('שם העסק');
       sum();
-      t.textContent = got.length ? 'מילאנו מהחשבונית: ' + got.join(', ') + '. כדאי להציץ שהכול נכון.' : 'לא הצלחנו לקרוא את החשבונית. אפשר למלא ידנית, זה לוקח רגע.';
+      t.textContent = got.length ? 'מילאנו מהחשבונית: ' + got.join(', ') + '.' + (r.amount && !r.sure ? ' לא היה ברור מה הסכום הסופי – בדקו שזה הסכום ששולם בפועל (לא עודף ולא מזומן שנמסר).' : ' כדאי להציץ שהכול נכון.') : 'לא הצלחנו לקרוא את החשבונית. אפשר למלא ידנית, זה לוקח רגע.';
       if (got.length) $('#e-amount').hidden = true, $('#f-amount').classList.remove('err');
     }).catch(function () {
       if (job === scanJob) t.textContent = 'לא הצלחנו לקרוא את החשבונית. אפשר למלא ידנית.';
